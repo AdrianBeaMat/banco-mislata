@@ -17,7 +17,7 @@
     <description>API REST de Banco Mislata</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <!-- La misma versión de ArchUnit que usa Spring Modulith -->
         <archunit.version>1.5.1</archunit.version>

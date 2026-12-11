@@ -8,7 +8,7 @@ El back es un **monolito modular**: un único despliegue organizado en **módulo
 
 Cada módulo reúne el código de una capacidad concreta y limita cómo pueden utilizarlo los demás: expone una **API pública** y sus **DTO**, y el resto de su código queda en `internal`. La visión de conjunto de las dos partes del sistema está en [la arquitectura común](../comun/arquitectura.md).
 
-Usa Java 21 y Spring Boot 4, con paquete base `com.bancomislata`. Los ejemplos de esta página con `catalog`, `orders`, `users` y `shipping` son los de los apuntes, una tienda; lo propio del proyecto se cuenta con su módulo, `ledger`. En qué idioma va cada nombre está en [la arquitectura común](../comun/arquitectura.md#los-nombres).
+Usa Java 25 y Spring Boot 4, con paquete base `com.bancomislata`. Los ejemplos de esta página con `catalog`, `orders`, `users` y `shipping` son los de los apuntes, una tienda; lo propio del proyecto se cuenta con su módulo, `ledger`. En qué idioma va cada nombre está en [la arquitectura común](../comun/arquitectura.md#los-nombres).
 
 ## Un módulo de negocio
 

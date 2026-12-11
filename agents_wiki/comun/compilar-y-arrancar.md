@@ -6,7 +6,7 @@ description: Cómo compilar, probar y arrancar el back y el front, qué hace fal
 
 ## El back
 
-Solo hace falta Java 21. Maven no se instala: `back/` lleva el Maven Wrapper (`mvnw`), que lo descarga la primera vez. Las órdenes se lanzan desde `back/`; en PowerShell, con `.\mvnw` en lugar de `./mvnw`.
+Solo hace falta Java 25: el `pom.xml` compila con `java.version` 25, así que con un JDK 21 no compila. `mvnw` usa el JDK de `JAVA_HOME`, que tiene que ser el 25. Maven no se instala: `back/` lleva el Maven Wrapper (`mvnw`), que lo descarga la primera vez. Las órdenes se lanzan desde `back/`; en PowerShell, con `.\mvnw` en lugar de `./mvnw`.
 
 | Para | Orden |
 | --- | --- |

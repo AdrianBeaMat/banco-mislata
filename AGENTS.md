@@ -12,6 +12,7 @@ Banco online para particulares y empresas, con panel para los trabajadores y con
 - Antes de crear o revisar código de `front/`, usa la skill `angular-developer` y, si toca componentes o temas de Material, `angular-material-developer`.
 - Para preparar un plan, `/do-plan`; para aplicarlo, `do-plan-aplicar`. Los planes van en `agents_plans/`.
 - Si un test falla mientras implementas, arregla el código, no el test.
+- Si el usuario te corrige o cambia algo que hiciste, usa `do-wiki-update`: aplica la corrección, la escribe en la wiki y la commitea.
 
 ## Límites
 - No hay `CLAUDE.md` en ningún sitio del repositorio: las instrucciones van aquí. Si una herramienta genera uno, se borra y lo útil pasa a este fichero.
