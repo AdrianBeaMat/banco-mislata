@@ -1,0 +1,16 @@
+<mat-nav-list aria-label="Menú principal">
+  @for (opcion of opciones; track opcion.ruta) {
+    <a
+      #activa="routerLinkActive"
+      mat-list-item
+      routerLinkActive
+      ariaCurrentWhenActive="page"
+      [routerLink]="opcion.ruta"
+      [activated]="activa.isActive"
+      (click)="opcionPulsada.emit()"
+    >
+      <mat-icon matListItemIcon>{{ opcion.icono }}</mat-icon>
+      {{ opcion.titulo }}
+    </a>
+  }
+</mat-nav-list>

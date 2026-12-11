@@ -1,0 +1,20 @@
+@use '@angular/material' as mat;
+
+// Con el ratón encima o el foco, Material pone sobre el botón una capa del color del texto, que le
+// quita contraste: en el relleno la capa oscurece en vez de aclarar, y los otros dos llevan el texto
+// un tono más oscuro.
+html {
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--mlt-sys-border-radius-4),
+      filled-label-text-size: var(--mlt-sys-font-size-4),
+      filled-state-layer-color: var(--mlt-sys-color-principal-1),
+      outlined-container-shape: var(--mlt-sys-border-radius-4),
+      outlined-label-text-size: var(--mlt-sys-font-size-4),
+      outlined-label-text-color: var(--mlt-sys-color-principal-3),
+      text-container-shape: var(--mlt-sys-border-radius-4),
+      text-label-text-size: var(--mlt-sys-font-size-4),
+      text-label-text-color: var(--mlt-sys-color-principal-3),
+    )
+  );
+}

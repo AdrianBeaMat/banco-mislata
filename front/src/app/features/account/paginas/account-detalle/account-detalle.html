@@ -1,0 +1,32 @@
+<mlt-pagina>
+  <mlt-titulo tamanyo-xl titulo="Detalle de la cuenta" icono="account_balance_wallet" />
+  <div class="l-flex l-flex--wrap l-flex--gap-2">
+    <a boton importancia="secundaria" routerLink="/cuentas">
+      <mat-icon>arrow_back</mat-icon>Volver
+    </a>
+    @if (recursoAccount.hasValue() && !recursoAccount.value().closed) {
+      <a boton [routerLink]="['/cuentas', id(), 'editar']"><mat-icon>edit</mat-icon>Editar</a>
+    }
+  </div>
+
+  <mlt-recurso [recurso]="recursoAccount">
+    @if (recursoAccount.hasValue()) {
+      @let account = recursoAccount.value();
+      <mlt-tarjeta>
+        <div class="l-columns l-columns--1 l-columns--3@desktop l-columns--gap-4">
+          <mlt-campo-lectura etiqueta="Número de cuenta" [valor]="account.iban | iban" />
+          <mlt-campo-lectura etiqueta="Saldo disponible" [valor]="account.balance | currency" />
+          <mlt-campo-lectura etiqueta="Estado" [valor]="account.closed ? 'Cerrada' : 'Abierta'" />
+        </div>
+      </mlt-tarjeta>
+    }
+  </mlt-recurso>
+
+  <!-- Solo si hay cuenta: si no existe, las dos peticiones fallan con el mismo mensaje -->
+  @if (recursoAccount.hasValue()) {
+    <mlt-titulo titulo="Movimientos" />
+    <mlt-recurso [recurso]="recursoMovements">
+      <mlt-movement-tabla (movementPulsado)="abrir($event)" />
+    </mlt-recurso>
+  }
+</mlt-pagina>

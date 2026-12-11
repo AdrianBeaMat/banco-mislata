@@ -1,0 +1,18 @@
+.c-pie {
+  // Tokens de diseño
+  --pie-color: var(--mlt-sys-color-gris-4);
+  --pie-color-borde: var(--mlt-sys-color-gris-8);
+  --pie-border-width: var(--mlt-sys-width-1);
+  --pie-font-size: var(--mlt-sys-font-size-3);
+  --pie-padding: var(--mlt-sys-padding-4);
+
+  display: block;
+
+  &__texto {
+    padding: var(--pie-padding);
+    font-size: var(--pie-font-size);
+    text-align: center;
+    color: var(--pie-color);
+    border-top: var(--pie-border-width) solid var(--pie-color-borde);
+  }
+}

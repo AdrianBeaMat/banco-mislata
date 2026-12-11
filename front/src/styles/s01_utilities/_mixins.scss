@@ -1,0 +1,25 @@
+@use 'sass:map';
+@use './variables' as v;
+
+// El contenido, solo a partir del breakpoint: @include u.desde('desktop') { ... }
+@mixin desde($nombre) {
+  @if not map.has-key(v.$breakpoints, $nombre) {
+    @error 'No existe el breakpoint `#{$nombre}`. Hay: #{map.keys(v.$breakpoints)}';
+  }
+
+  @media (min-width: map.get(v.$breakpoints, $nombre)) {
+    @content;
+  }
+}
+
+// El contenido con las clases base (sufijo vacío) y, siempre después, una vez por breakpoint con el
+// sufijo ya escapado (\@tablet, \@desktop...). Las responsivas van detrás porque decide el orden.
+@mixin base-y-responsivas {
+  @content ('');
+
+  @each $nombre, $ancho in v.$breakpoints {
+    @include desde($nombre) {
+      @content ('\\@#{$nombre}');
+    }
+  }
+}

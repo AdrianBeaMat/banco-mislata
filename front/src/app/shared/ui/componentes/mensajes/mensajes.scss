@@ -1,0 +1,28 @@
+.c-mensajes {
+  // Tokens de diseño
+  --mensajes-color: var(--mlt-sys-color-peligroso-1);
+  --mensajes-color-fondo: var(--mlt-sys-color-peligroso-9);
+  --mensajes-color-borde: var(--mlt-sys-color-peligroso-3);
+  --mensajes-border-width: var(--mlt-sys-width-1);
+  --mensajes-border-radius: var(--mlt-sys-border-radius-4);
+  --mensajes-padding: var(--mlt-sys-padding-3);
+  --mensajes-gap: var(--mlt-sys-margin-2);
+
+  display: block;
+
+  &__caja {
+    display: flex;
+    gap: var(--mensajes-gap);
+    padding: var(--mensajes-padding);
+    color: var(--mensajes-color);
+    background-color: var(--mensajes-color-fondo);
+    border: var(--mensajes-border-width) solid var(--mensajes-color-borde);
+    border-radius: var(--mensajes-border-radius);
+  }
+
+  &__textos {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,23 @@
+<mlt-cabecera
+  [con-menu]="pantallaPequenya()"
+  [menuAbierto]="menuAbierto()"
+  (menuPulsado)="alternarMenu()"
+/>
+<mat-sidenav-container class="c-main-layout__cuerpo">
+  <!-- Sin [(opened)]: avisa al acabar la animación y podría reabrir un menú recién cerrado -->
+  <mat-sidenav
+    [mode]="pantallaPequenya() ? 'over' : 'side'"
+    [opened]="menuAbierto()"
+    (closedStart)="menuAbierto.set(false)"
+  >
+    <mlt-menu-lateral (opcionPulsada)="cerrarMenuSiTapa()" />
+  </mat-sidenav>
+  <mat-sidenav-content #contenido>
+    <div class="c-main-layout__contenido">
+      <main class="c-main-layout__pagina">
+        <router-outlet (activate)="subir(contenido)" />
+      </main>
+      <mlt-pie />
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

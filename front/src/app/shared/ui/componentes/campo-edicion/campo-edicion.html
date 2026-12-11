@@ -1,0 +1,15 @@
+<mat-form-field class="c-campo-edicion__campo" appearance="outline" subscriptSizing="dynamic">
+  <mat-label>{{ etiqueta() }}</mat-label>
+  <input
+    matInput
+    [type]="tipo()"
+    [attr.step]="tipo() === 'number' ? 'any' : null"
+    [formField]="campo()"
+  />
+  @if (ayuda()) {
+    <mat-hint>{{ ayuda() }}</mat-hint>
+  }
+  @for (error of errores(); track $index) {
+    <mat-error>{{ error }}</mat-error>
+  }
+</mat-form-field>

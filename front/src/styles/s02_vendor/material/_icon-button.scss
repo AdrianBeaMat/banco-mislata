@@ -1,0 +1,10 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mlt-sys-color-gris-4),
+      state-layer-color: var(--mlt-sys-color-gris-4),
+    )
+  );
+}

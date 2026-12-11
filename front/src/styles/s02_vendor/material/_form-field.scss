@@ -1,0 +1,13 @@
+@use '@angular/material' as mat;
+
+// select-option-text-color sale de --mat-sys-neutral10, que mat.theme-overrides no deja cambiar.
+html {
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--mlt-sys-border-radius-4),
+      outlined-outline-width: var(--mlt-sys-width-1),
+      outlined-focus-outline-width: var(--mlt-sys-width-2),
+      select-option-text-color: var(--mlt-sys-color-gris-1),
+    )
+  );
+}

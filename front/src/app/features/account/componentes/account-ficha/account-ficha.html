@@ -1,0 +1,40 @@
+@let numero = account().iban | iban;
+<mlt-tarjeta [titulo]="numero">
+  <div class="c-account-ficha__datos">
+    <mlt-campo-lectura etiqueta="Saldo disponible" [valor]="account().balance | currency" />
+    @if (account().closed) {
+      <p class="c-account-ficha__estado"><mat-icon>lock</mat-icon>Cuenta cerrada</p>
+    }
+  </div>
+  <div class="l-flex l-flex--wrap l-flex--gap-2">
+    <a
+      boton
+      importancia="secundaria"
+      [routerLink]="['/cuentas', account().id]"
+      [attr.aria-label]="'Ver detalle de la cuenta ' + numero"
+    >
+      Ver detalle
+    </a>
+    @if (!account().closed) {
+      <a
+        boton
+        importancia="terciaria"
+        [routerLink]="['/cuentas', account().id, 'editar']"
+        [attr.aria-label]="'Editar la cuenta ' + numero"
+      >
+        Editar
+      </a>
+      <button
+        boton
+        type="button"
+        funcion="peligrosa"
+        importancia="terciaria"
+        [disabled]="ocupada()"
+        [attr.aria-label]="'Cerrar la cuenta ' + numero"
+        (click)="cerrarPulsado.emit(account())"
+      >
+        Cerrar
+      </button>
+    }
+  </div>
+</mlt-tarjeta>

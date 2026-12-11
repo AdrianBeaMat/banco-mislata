@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "back",
+      "runtimeExecutable": "java",
+      "runtimeArgs": ["-jar", "back/target/back-0.0.1-SNAPSHOT.jar"],
+      "port": 8080
+    },
+    {
+      "name": "front",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "front", "start"],
+      "port": 4200
+    }
+  ]
+}

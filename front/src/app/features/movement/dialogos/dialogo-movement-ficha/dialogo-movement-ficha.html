@@ -1,0 +1,27 @@
+<mlt-dialogo [titulo]="data.titulo">
+  <mlt-campo-lectura etiqueta="Concepto" [valor]="movement.concept" />
+  <div class="l-columns l-columns--2 l-columns--gap-5">
+    <mlt-campo-lectura etiqueta="Fecha" [valor]="movement.date | date: 'dd/MM/yyyy HH:mm'" />
+    <mlt-campo-lectura etiqueta="Tipo" [valor]="esIngreso ? 'Ingreso' : 'Cargo'" />
+    <mlt-campo-lectura
+      etiqueta="Importe"
+      [valor]="(esIngreso ? '+' : '') + (movement.amount | currency)"
+    />
+    <mlt-campo-lectura etiqueta="Saldo posterior" [valor]="movement.balance | currency" />
+  </div>
+  @if (movement.merchant) {
+    <mlt-campo-lectura etiqueta="Comercio" [valor]="movement.merchant" />
+  }
+  @if (movement.reference) {
+    <mlt-campo-lectura etiqueta="Referencia" [valor]="movement.reference" />
+  }
+  @if (movement.cardId) {
+    <mlt-campo-lectura etiqueta="Tarjeta" [valor]="movement.cardId" />
+  }
+  @if (movement.terminalId) {
+    <mlt-campo-lectura etiqueta="Terminal" [valor]="movement.terminalId" />
+  }
+  @if (movement.transferId) {
+    <mlt-campo-lectura etiqueta="Transferencia" [valor]="movement.transferId" />
+  }
+</mlt-dialogo>

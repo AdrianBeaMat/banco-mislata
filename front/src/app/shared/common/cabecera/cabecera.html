@@ -1,0 +1,19 @@
+<header>
+  <mat-toolbar>
+    @if (conMenu()) {
+      <button
+        matIconButton
+        type="button"
+        aria-label="Menú"
+        [attr.aria-expanded]="menuAbierto()"
+        (click)="menuPulsado.emit()"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+    }
+    <a class="c-cabecera__nombre" routerLink="/">
+      <mat-icon>account_balance</mat-icon>
+      Banco Mislata
+    </a>
+  </mat-toolbar>
+</header>

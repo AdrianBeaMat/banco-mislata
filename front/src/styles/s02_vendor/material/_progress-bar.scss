@@ -1,0 +1,12 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.progress-bar-overrides(
+    (
+      active-indicator-color: var(--mlt-sys-color-principal-4),
+      active-indicator-height: var(--mlt-sys-width-3),
+      track-color: var(--mlt-sys-color-principal-9),
+      track-height: var(--mlt-sys-width-3),
+    )
+  );
+}

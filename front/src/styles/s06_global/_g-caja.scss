@@ -1,0 +1,28 @@
+@use 'sass:list';
+@use '../s01_utilities' as u;
+
+@include u.base-y-responsivas using ($sufijo) {
+  @for $i from 1 through list.length(u.$max-widths) {
+    .g--max-width-#{$i}#{$sufijo} {
+      max-width: var(--mlt-sys-max-width-#{$i}) !important;
+    }
+  }
+
+  @for $i from 0 through list.length(u.$widths) - 1 {
+    .g--border-width-#{$i}#{$sufijo} {
+      border-width: var(--mlt-sys-width-#{$i}) !important;
+    }
+  }
+
+  @for $i from 1 through list.length(u.$border-radius) {
+    .g--border-radius-#{$i}#{$sufijo} {
+      border-radius: var(--mlt-sys-border-radius-#{$i}) !important;
+    }
+  }
+
+  @for $i from 1 through list.length(u.$box-shadows) {
+    .g--box-shadow-#{$i}#{$sufijo} {
+      box-shadow: var(--mlt-sys-box-shadow-#{$i}) !important;
+    }
+  }
+}

@@ -1,0 +1,100 @@
+.c-tabla {
+  // Tokens de diseño
+  --tabla-color: var(--mlt-sys-color-gris-1);
+  --tabla-color-secundaria: var(--mlt-sys-color-gris-4);
+  --tabla-color-suma: var(--mlt-sys-color-verde-2);
+  --tabla-color-resta: var(--mlt-sys-color-peligroso-3);
+  --tabla-color-fila-hover: var(--mlt-sys-color-principal-9);
+  --tabla-color-foco: var(--mlt-sys-color-principal-4);
+  --tabla-foco-width: var(--mlt-sys-width-2);
+  --tabla-font-weight: var(--mlt-sys-font-weight-1);
+  --tabla-font-weight-destacada: var(--mlt-sys-font-weight-3);
+  --tabla-padding-vertical: var(--mlt-sys-padding-2);
+  --tabla-padding-vacia: var(--mlt-sys-padding-6);
+
+  // Estado privado: por defecto, una celda de texto en una fila que no se pulsa
+  --tabla-privateState-color: var(--tabla-color);
+  --tabla-privateState-font-weight: var(--tabla-font-weight);
+  --tabla-privateState-text-align: start;
+  --tabla-privateState-white-space: normal;
+  --tabla-privateState-color-fila: transparent;
+  --tabla-privateState-cursor: auto;
+
+  display: block;
+
+  // Si la tabla no cabe, se desplaza ella y no la página
+  &__desplazable {
+    overflow-x: auto;
+  }
+
+  &__fila {
+    background-color: var(--tabla-privateState-color-fila);
+    cursor: var(--tabla-privateState-cursor);
+
+    &--pulsable {
+      --tabla-privateState-cursor: pointer;
+
+      &:hover {
+        --tabla-privateState-color-fila: var(--tabla-color-fila-hover);
+      }
+    }
+
+    // Hacia dentro, porque lo que sale de la tabla no se ve
+    &:focus-visible {
+      outline: var(--tabla-foco-width) solid var(--tabla-color-foco);
+      outline-offset: calc(-1 * var(--tabla-foco-width));
+    }
+  }
+
+  &__titulo {
+    white-space: nowrap;
+
+    &--importe {
+      --tabla-privateState-text-align: end;
+    }
+  }
+
+  &__celda {
+    font-weight: var(--tabla-privateState-font-weight);
+    white-space: var(--tabla-privateState-white-space);
+    color: var(--tabla-privateState-color);
+
+    &--destacada {
+      --tabla-privateState-font-weight: var(--tabla-font-weight-destacada);
+    }
+
+    &--secundaria {
+      --tabla-privateState-color: var(--tabla-color-secundaria);
+    }
+
+    &--fecha {
+      --tabla-privateState-white-space: nowrap;
+    }
+
+    &--importe {
+      --tabla-privateState-text-align: end;
+      --tabla-privateState-white-space: nowrap;
+    }
+
+    &--suma {
+      --tabla-privateState-color: var(--tabla-color-suma);
+    }
+
+    &--resta {
+      --tabla-privateState-color: var(--tabla-color-resta);
+    }
+  }
+
+  // Con el bloque delante para ganar a la alineación y al espacio que pone Material
+  & &__titulo,
+  & &__celda {
+    padding-block: var(--tabla-padding-vertical);
+    text-align: var(--tabla-privateState-text-align);
+  }
+
+  & &__vacia {
+    padding: var(--tabla-padding-vacia);
+    text-align: center;
+    color: var(--tabla-color-secundaria);
+  }
+}

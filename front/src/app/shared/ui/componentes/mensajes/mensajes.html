@@ -1,0 +1,10 @@
+@if (mensajes().length > 0) {
+  <div class="c-mensajes__caja">
+    <mat-icon>error</mat-icon>
+    <div class="c-mensajes__textos">
+      @for (mensaje of mensajes(); track $index) {
+        <p>{{ mensaje }}</p>
+      }
+    </div>
+  </div>
+}
