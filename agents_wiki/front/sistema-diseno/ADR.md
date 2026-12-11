@@ -28,7 +28,7 @@ Un CSS sin política de valores llena el código de **números mágicos** —cad
 ### Consecuencias
 
 - **Cambiar el tema toca solo `s01_utilities/_variables.scss`**: los tokens de sistema se regeneran desde sus mapas y cambian todos los componentes a la vez. Dónde vive cada cosa está en [la estructura de carpetas](estructura-carpetas.md).
-- Los colores semánticos (`principal`, `alternativo`, `peligroso`) permiten redecidir el color del sistema cambiando a qué gama apunta cada uno, sin tocar un solo componente.
+- Los colores semánticos (`principal`, `alternativo`, `peligroso`) permiten redecidir el color del sistema cambiando a qué gama apunta cada uno, sin tocar los componentes mientras la gama nueva mantenga el contraste ([ADR-04](#adr-04--los-colores-que-llevan-texto-blanco-usan-el-tono-que-cumple-el-contraste-aa-no-el-5)).
 
 ## ADR-02 · Material se personaliza con mat.theme y *-overrides, nunca con sus clases internas
 
@@ -40,7 +40,7 @@ Los componentes los pone Angular Material y hay que vestirlos. Material trae sus
 
 **La personalización de Material pasa por sus mixins de overrides, nunca por sus clases internas** ([Personalizando Material](material-tokens.md)):
 
-- **Cada componente de Material que se usa tiene su fichero** en `s02_vendor/material/` (`_card.scss`, `_table.scss`…) con sus `mat.<componente>-overrides`, que cambian sus Design Tokens.
+- **Cada componente de Material que se usa tiene su fichero** en `s02_vendor/material/` (`_card.scss`, `_table.scss`…) con sus `mat.<componente>-overrides`, que cambian sus Design Tokens. En el `.scss` de un componente de Angular solo van los de un caso local, como el botón del menú sobre el fondo oscuro de `cabecera`.
 - **El tema va siempre en `styles.scss`**, nunca en el `.scss` de un componente (genera tanto CSS que el `ng build` falla por los *budgets*): tras el `mat.theme(...)` que exige `ng add @angular/material` se incluye `mat.theme-overrides(vendor.$sistema-material)`, que reescribe los System Tokens `--mat-sys-*` con el mapa `$sistema-material` de `s02_vendor/material/_sistema.scss` para que apunten a nuestros tokens `--mlt-sys-*` ([ADR-01](#adr-01--todos-los-valores-del-css-van-con-tokens)).
 
 ### Alternativas descartadas
@@ -51,7 +51,7 @@ Los componentes los pone Angular Material y hay que vestirlos. Material trae sus
 ### Consecuencias
 
 - **El aspecto de la app se decide en `s02_vendor/material/`** y en los mapas de `s01_utilities/_variables.scss`, y **sobrevive a las actualizaciones de Material**, porque los mixins son la interfaz pública de personalización y las clases internas no participan.
-- La paleta que `mat.theme` obliga a pedir da igual cuál sea: `theme-overrides` la reescribe entera con nuestros tokens.
+- La paleta que `mat.theme` obliga a pedir da igual cuál sea: `theme-overrides` la reescribe con nuestros tokens, salvo dos colores que no deja cambiar y que se corrigen en los componentes que los usan ([Personalizando Material](material-tokens.md)).
 
 ## ADR-03 · Un componente con interfaz es de Angular o es solo CSS, no las dos
 
@@ -72,8 +72,28 @@ Un mismo componente visual se puede escribir de dos formas en este sistema: como
 
 ### Consecuencias
 
-- **La clase BEM y el selector `mlt-*` no conviven para lo mismo**: si hay clase, no hay componente; si hay componente, no hay clase gemela. Cada pieza de interfaz tiene una única implementación y un único sitio donde se cambia su aspecto.
+- **La clase BEM y el selector `mlt-*` no conviven para lo mismo**: si hay clase, no hay componente; si hay componente, su clase la pone él mismo en su etiqueta y no se escribe en el HTML. Cada pieza de interfaz tiene una única implementación y un único sitio donde se cambia su aspecto.
 - Los `g--` y los tokens valen igual para las dos formas, porque en ambos casos el CSS consume los mismos tokens de sistema ([ADR-01](#adr-01--todos-los-valores-del-css-van-con-tokens)).
+
+## ADR-04 · Los colores que llevan texto blanco usan el tono que cumple el contraste AA, no el 5
+
+### Contexto
+
+El tono 5 es el central de cada gama, pero con texto blanco encima no llega al contraste de 4,5:1 que pide WCAG AA: el azul se queda en 3,76, el naranja en 2,89 y el rojo en 3,81.
+
+### Decisión
+
+El color de los botones y de Material es `principal-4`, `alternativo-3` y `peligroso-3`. Con el ratón encima, los botones pasan al tono anterior, más oscuro: `principal-3`, `alternativo-2` y `peligroso-2`.
+
+### Alternativas descartadas
+
+- **El tono 5 para los tres**: no cumple AA con ninguno.
+- **El tono 4 para los tres**: el naranja se queda en 3,60.
+
+### Consecuencias
+
+- El número del tono no es el mismo en los tres colores, y no hay que igualarlo.
+- Si un color semántico pasa a apuntar a otra gama, hay que volver a comprobar el contraste y, si no llega, cambiar el tono en los tokens que lo usan.
 
 ---
 

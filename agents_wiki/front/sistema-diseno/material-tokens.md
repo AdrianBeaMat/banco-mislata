@@ -9,7 +9,7 @@ Los componentes los pone Angular Material; el aspecto lo pone este sistema, que 
 - **Design Tokens** (`--mat-<componente>-*`): las variables de cada componente. Se cambian con los mixins `mat.<componente>-overrides(...)`.
 - **System Tokens** (`--mat-sys-*`): las variables globales que afectan a todos los componentes. Se cambian con el **tema**.
 
-Si un Design Token no se cambia, su valor es el de un System Token: por eso cambiando el tema cambian todos los componentes a la vez. Dónde vive cada fichero que sale aquí está en [la estructura de carpetas](estructura-carpetas.md), en la subcarpeta `s02_vendor/material/`.
+Si un Design Token no se cambia, su valor es casi siempre el de un System Token: por eso cambiando el tema cambian todos los componentes a la vez. Dónde vive cada fichero que sale aquí está en [la estructura de carpetas](estructura-carpetas.md), en la subcarpeta `s02_vendor/material/`.
 
 ## Design Tokens: los de cada componente
 
@@ -22,13 +22,13 @@ No se redefinen a mano: **se cambian con el mixin de overrides del componente**,
 
 html {
   @include mat.button-overrides((
-    filled-label-text-size: 20px,
-    outlined-label-text-size: 20px,
+    filled-label-text-size: var(--mlt-sys-font-size-6),
+    outlined-label-text-size: var(--mlt-sys-font-size-6),
   ));
 }
 ```
 
-Un componente puede traer más de un mixin. El `Button` los agrupa en tres —uno por tipo de botón—:
+Los valores son nuestros tokens, como en el resto del CSS. Un componente puede traer más de un mixin. El `Button` los agrupa en tres —uno por tipo de botón—:
 
 - `button-overrides`: los botones normales (`matButton="filled"`, `"outlined"`, `"text"`).
 - `icon-button-overrides`: los que solo tienen un icono (`matIconButton`).
@@ -48,7 +48,7 @@ Algunos ejemplos de sus tokens, con la variable CSS en que se convierten:
 
 **Dónde se listan**: en la documentación de cada componente, la pestaña **styling** (por ejemplo, la de [Button](https://material.angular.dev/components/button/styling)) tiene todos los Design Tokens que se pueden modificar, cada uno con su columna **Default value**: el System Token que se usa si no lo cambias.
 
-En este proyecto, cada componente de Material que se usa tiene su fichero en `s02_vendor/material/` (`_card.scss`, `_table.scss`…) con sus `mat.<componente>-overrides`, como cuenta [la estructura de carpetas](estructura-carpetas.md).
+En este proyecto, cada componente de Material que se usa tiene su fichero en `s02_vendor/material/` (`_card.scss`, `_table.scss`…) con sus `mat.<componente>-overrides`, como cuenta [la estructura de carpetas](estructura-carpetas.md). En el `.scss` de un componente de Angular solo se usan para un **caso local**, dentro de su bloque: `cabecera` cambia el color de su botón de menú porque el gris de los demás no se ve sobre su fondo.
 
 ## System Tokens: los globales
 
@@ -62,11 +62,11 @@ padding: 0 var(--mat-button-filled-horizontal-padding, 24px);
 font-size: var(--mat-button-filled-label-text-size, var(--mat-sys-label-large-size));
 ```
 
-El segundo argumento es **el valor por defecto**: si nadie cambia el Design Token, se usa ese. Y esos valores por defecto son siempre variables globales que empiezan por `--mat-sys-`: los **System Tokens**. Variables como `--mat-sys-primary` (el color principal), `--mat-sys-on-primary` (el color que va encima), `--mat-sys-outline`, `--mat-sys-corner-full` (el redondeo completo) o `--mat-sys-label-large-size` **afectan a todos los componentes de Material**.
+El segundo argumento es **el valor por defecto**: si nadie cambia el Design Token, se usa ese. Y esos valores por defecto son casi siempre variables globales que empiezan por `--mat-sys-`: los **System Tokens**. Los que son una medida fija, como los `24px` del padding, no cambian con el tema: solo con los overrides del componente. Variables como `--mat-sys-primary` (el color principal), `--mat-sys-on-primary` (el color que va encima), `--mat-sys-outline`, `--mat-sys-corner-full` (el redondeo completo) o `--mat-sys-label-large-size` **afectan a todos los componentes de Material**.
 
 El listado completo está en la guía [System variables](https://material.angular.dev/guide/system-variables) de la documentación, agrupados en colores, tipografía, forma y elevación; también se pueden ver todos de golpe generando una paleta en versión CSS, como se cuenta abajo.
 
-Es la misma idea que la de nuestros tokens: `--mat-sys-primary` aquí es `--mlt-sys-color-principal-5`, y el `var(--mat-button-filled-container-color, var(--mat-sys-primary))` de Material equivale a nuestro `--boton-color-normal: var(--mlt-sys-color-principal-5)`. La comparación completa está en [Tokens](tokens.md).
+Es la misma idea que la de nuestros tokens: `--mat-sys-primary` aquí es `--mlt-sys-color-principal-4`, y el `var(--mat-button-filled-container-color, var(--mat-sys-primary))` de Material equivale a nuestro `--boton-color-normal: var(--mlt-sys-color-principal-4)`. La comparación completa está en [Tokens](tokens.md).
 
 ## El tema, en styles.scss
 
@@ -93,7 +93,12 @@ html {
 }
 ```
 
-La consecuencia clave: **la paleta que `mat.theme` obliga a pedir no se ve en ningún sitio** —`theme-overrides` la reescribe entera—. Los colores de verdad se cambian en `s01_utilities/_variables.scss`, de donde salen nuestros `--mlt-sys-*` ([Tokens](tokens.md)), y Material los hereda a través de `$sistema-material`.
+La consecuencia clave: **la paleta que `mat.theme` obliga a pedir no se ve en ningún sitio** —`theme-overrides` la reescribe—. Los colores de verdad se cambian en `s01_utilities/_variables.scss`, de donde salen nuestros `--mlt-sys-*` ([Tokens](tokens.md)), y Material los hereda a través de `$sistema-material`.
+
+Dos cosas que `mat.theme-overrides` hace sin avisar:
+
+- **Ignora los nombres que no existen**: con una errata en una clave de `$sistema-material` no hay ningún error, y ese token se queda con el valor de `mat.theme`.
+- **No reescribe `neutral10` ni `neutral-variant20`**, dos colores de la paleta que algunos componentes usan directamente. Se corrigen en los overrides de esos componentes: `select-option-text-color` en `_form-field.scss` y `scrim-color` en `_sidenav.scss`.
 
 ## Las paletas
 

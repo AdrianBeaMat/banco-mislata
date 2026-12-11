@@ -4,7 +4,7 @@ description: Decisiones de la arquitectura del back y por qué.
 
 # ADR del back
 
-Las decisiones de arquitectura que toma el back, con su contexto, las alternativas que se descartaron y sus consecuencias. Cómo queda la arquitectura resultante está en [la arquitectura del back](arquitectura.md).
+Las decisiones de arquitectura que toma el back, con su contexto, las alternativas que se descartaron y sus consecuencias. Cómo queda la arquitectura resultante está en [la arquitectura del back](arquitectura.md). Los ejemplos de catálogo, pedidos, usuarios y envíos son los de los apuntes, una tienda.
 
 ## ADR-01 · El back es un monolito modular organizado en módulos de negocio
 
@@ -67,6 +67,25 @@ Se mantienen **dos flujos de entrada separados**:
 - Los **casos de uso no se llaman entre sí ni desde otros módulos**: representan flujos de entrada, no operaciones reutilizables; si se llamaran entre sí, un caso acoplaría su flujo y arrastraría las decisiones de acceso del caso invocado.
 - Cuando varios flujos necesitan la misma operación, esa **operación baja al servicio**, que es quien la comparte con todos los flujos de entrada.
 - El servicio queda con las **invariantes que valen siempre**, sin depender de un contexto de usuario.
+
+## ADR-04 · Las cuentas y los movimientos van en un solo módulo
+
+### Contexto
+
+La API tiene dos recursos, las cuentas y los movimientos, cada uno con su controlador. Con un módulo por capacidad de negocio (ADR-01), hay que decidir si son una capacidad o dos.
+
+### Decisión
+
+Hay un único módulo, `ledger`, con `AccountController` y `MovementController`. Un movimiento no existe sin su cuenta, así que el modelo `Account` contiene sus movimientos.
+
+### Alternativas descartadas
+
+- **Dos módulos, uno de cuentas y otro de movimientos**: se necesitarían mutuamente. Los movimientos tendrían que comprobar que la cuenta existe y está abierta, y las cuentas, pedir sus movimientos para calcular el saldo. Eso es un ciclo entre módulos, y Spring Modulith lo rechaza.
+
+### Consecuencias
+
+- El saldo cuadra siempre con los movimientos, y una cuenta cerrada no puede recibir ninguno, sin coordinar dos módulos.
+- **Un controlador no implica un módulo**: un módulo puede tener varios.
 
 ---
 

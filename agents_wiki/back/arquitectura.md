@@ -1,5 +1,5 @@
 ---
-description: Monolito modular, módulos de negocio con API pública e internal, capas, dos flujos de entrada y verificación con Spring Modulith y ArchUnit.
+description: Monolito modular, módulos de negocio con API pública e internal, capas, dos flujos de entrada, validación y errores, persistencia en memoria y verificación con Spring Modulith y ArchUnit.
 ---
 
 # Arquitectura del back
@@ -7,6 +7,8 @@ description: Monolito modular, módulos de negocio con API pública e internal, 
 El back es un **monolito modular**: un único despliegue organizado en **módulos de negocio** con límites explícitos y verificables. Todas las capacidades de la aplicación se construyen y despliegan como una sola unidad (Java + Spring Boot); el problema que evita esta arquitectura no es el despliegue único, sino que el código de catálogo, pedidos, usuarios o envíos acabe repartido por paquetes compartidos, con dependencias difíciles de reconocer y controlar.
 
 Cada módulo reúne el código de una capacidad concreta y limita cómo pueden utilizarlo los demás: expone una **API pública** y sus **DTO**, y el resto de su código queda en `internal`. La visión de conjunto de las dos partes del sistema está en [la arquitectura común](../comun/arquitectura.md).
+
+Usa Java 21 y Spring Boot 4, con paquete base `com.bancomislata`. Los ejemplos de esta página con `catalog`, `orders`, `users` y `shipping` son los de los apuntes, una tienda; lo propio del proyecto se cuenta con su módulo, `ledger`. En qué idioma va cada nombre está en [la arquitectura común](../comun/arquitectura.md#los-nombres).
 
 ## Un módulo de negocio
 
@@ -44,6 +46,17 @@ catalog/
 
 Así, otro módulo depende del contrato del catálogo —su API pública y sus DTO—, no de `CatalogModuleImpl` ni de `CatalogService`.
 
+### El módulo ledger
+
+`ledger` reúne las [cuentas](../dominio/cuenta.md) y sus [movimientos](../dominio/movimiento.md). Es un solo módulo con dos controladores, `AccountController` y `MovementController`, porque un movimiento no existe sin su cuenta ([ADR-04](ADR.md)).
+
+- **`Account` contiene sus movimientos** y calcula el saldo sumándolos; el saldo no se guarda. Es inmutable: cada cambio devuelve otra `Account`, así que se puede leer mientras otra petición escribe.
+- **La conversión de los modelos a DTO** (`LedgerMapper`) está en `application` porque la usan los dos flujos de entrada.
+- **La persona cliente es fija**: sin login ni módulo de clientes, `AccountService` pone a todas las cuentas el mismo `clientId` de ejemplo, y la API no lo recibe.
+- **`cardId`, `terminalId` y `transferId`** de `Movement` son identificadores de cosas que aún no están programadas. Solo los llevan los datos de ejemplo.
+
+Del resto del banco (los bancos, los clientes, los trabajadores, las transferencias y los pagos con tarjeta) todavía no hay nada programado.
+
 ## Los dos flujos de entrada
 
 Llegan operaciones por dos caminos distintos, y se mantienen separados:
@@ -57,6 +70,20 @@ Módulo consumidor ──────▶ Module ──────▶ ModuleImpl
 ```
 
 Los casos de uso representan flujos de entrada, no operaciones reutilizables: **no se llaman entre sí** ni desde la API pública. Si un caso de uso llamara a otro, acoplaría ambos flujos y arrastraría las decisiones de acceso del caso invocado. Cuando varios flujos necesitan la misma operación, esa operación baja al servicio, que es quien la comparte.
+
+En el proyecto hay **un caso de uso por operación**, con un único método `ejecutar` (`CreateAccountUseCase`, `ListMovementsUseCase`...). Como todavía no hay sesión, no comprueban ninguna política de acceso: llaman al servicio y convierten el resultado a DTO. Aun así el controlador pasa siempre por ellos, que es donde irán esas políticas.
+
+## Validación y errores
+
+- **Los DTO de entrada solo comprueban que los datos vienen** (`@NotBlank`, `@NotNull`). Las reglas de negocio las aplica el dominio, para que se cumplan en los dos flujos: `Iban` valida el número, y `Account`, el saldo inicial y que una cuenta cerrada no cambie.
+- **El dominio no sabe de HTTP**: si algo no se cumple, lanza una excepción propia (`DatosNoValidosException`, `NoEncontradoException`, `DuplicateIbanException`, `AccountClosedException`) con el texto para la persona usuaria.
+- **`ManejadorErrores`**, en `controller`, convierte esas excepciones, las de Spring MVC y las inesperadas en su código de estado y en el [cuerpo de error común](../comun/arquitectura.md). Los controladores no capturan excepciones. Una excepción nueva del dominio necesita su método en él; si no, sale como un error 500.
+
+## Persistencia
+
+Los datos están **en memoria**, en `AccountRepositoryImpl`, y se pierden al parar la aplicación. La interfaz `AccountRepository`, en `domain`, no depende de ello.
+
+**Cada operación del repositorio es atómica**; en memoria, con métodos `synchronized`. Por eso cambiar el IBAN y cerrar son operaciones suyas, y es él, y no el servicio, quien comprueba que el número no está repetido. Si el servicio leyera primero y guardara después, dos peticiones simultáneas podrían crear dos cuentas con el mismo número, o volver a abrir una cuenta que se cierra mientras se edita.
 
 ## Modelos privados y relaciones por identificadores
 
@@ -108,6 +135,11 @@ La estructura expresa los límites, pero no los hace cumplir por sí sola: que u
   ```
 
   y exigir dentro del módulo que las dependencias sigan el flujo `Controller → UseCase → Service`. ArchUnit también puede comprobar que los casos de uso no se invoquen entre sí y que `CatalogModule` no dependa de ellos.
+
+Las reglas de ArchUnit del proyecto están en `/back/src/test/java/com/bancomislata/ArquitecturaTest.java`. Dos se apartan de lo que cabría esperar:
+
+- **La de `internal` parte de `..ledger.internal..`**, no de `..ledger..` como la del ejemplo. Es más estricta: tampoco la API pública ni los DTO del propio módulo pueden usar nada de `internal`. Nombra el módulo, así que cada módulo nuevo necesita la suya.
+- **`Controller → UseCase → Service` es estricta para las clases `*Controller`**, que no pueden usar nada de `domain`, `application` ni `persistence`. `ManejadorErrores` está en la misma capa, pero necesita las excepciones del dominio: puede usarlas, aunque no el servicio ni el repositorio.
 
 Esto es **verificación por tests, no protección en tiempo de compilación**: el test falla si hay una dependencia que incumple las reglas, pero no impide escribir la importación ni compilar el código. Spring Modulith usa por debajo el análisis de dependencias de ArchUnit, y ofrece además facilidades para documentar la estructura y probar módulos por separado, sin sustituir todas las reglas de ArchUnit.
 

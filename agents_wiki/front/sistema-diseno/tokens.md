@@ -40,7 +40,7 @@ Cada `16px` o `#0056b8` es un *número mágico*: un valor sin controlar que no l
 
 ## Tokens de sistema
 
-Son **variables CSS globales** definidas en el `:root` con **todos los valores que se pueden usar**: colores, fuentes, tamaños, márgenes… Así las opciones quedan limitadas a esa lista. El prefijo es **`mlt-sys`**: `mlt` es de nuestro framework (igual que `mat` es de Angular Material) y `sys` dice que se usan en todo el sistema, porque afectan a todos los componentes —`--mat-sys-secondary` en Material es aquí `--mlt-sys-color-alternativo-5`.
+Son **variables CSS globales** definidas en el `:root` con **todos los valores que se pueden usar**: colores, fuentes, tamaños, márgenes… Así las opciones quedan limitadas a esa lista. El prefijo es **`mlt-sys`**: `mlt` es de nuestro framework (igual que `mat` es de Angular Material) y `sys` dice que se usan en todo el sistema, porque afectan a todos los componentes —`--mat-sys-secondary` en Material es aquí `--mlt-sys-color-alternativo-3`.
 
 Los colores van en dos grupos:
 
@@ -48,6 +48,8 @@ Los colores van en dos grupos:
 - **Colores semánticos** (`--mlt-sys-color-principal-*`, `-alternativo-*` y `-peligroso-*`): con el **nombre de para qué se usan**. No tienen valor propio: **cada tono apunta al mismo tono de una gama** —`--mlt-sys-color-principal-5: var(--mlt-sys-color-azul-5)`—.
 
 Los componentes usan los semánticos: **el botón es `principal`, no `azul`**. Así, si mañana el principal es verde, se cambia el token para que apunte a la gama verde y cambian todos los componentes a la vez.
+
+El tono se elige por el **contraste**: con texto blanco encima, el 5 no llega al mínimo de WCAG AA, así que se usan `principal-4`, `alternativo-3` y `peligroso-3` ([ADR-04](ADR.md)).
 
 ```css
 :root {
@@ -67,6 +69,12 @@ Los componentes usan los semánticos: **el botón es `principal`, no `azul`**. A
   --mlt-sys-font-size-1: 10px;
   /* ... de 10px a 30px, de 2 en 2 */
 
+  --mlt-sys-font-weight-1: 400;
+  /* ... 500 y 700 */
+
+  --mlt-sys-line-height-1: 1;
+  /* ... 1.25 y 1.5 */
+
   --mlt-sys-margin-0: 0px;
   /* ... de 0 a 40px, de 4 en 4 */
 
@@ -74,14 +82,20 @@ Los componentes usan los semánticos: **el botón es `principal`, no `azul`**. A
   /* ... de 0 a 40px, de 4 en 4 */
 
   --mlt-sys-border-radius-1: 1px;
-  /* ... hasta 6px */
+  /* ... 2px, 4px y 6px */
 
   --mlt-sys-width-0: 0px;
-  /* ... de 0 a 40px */
+  /* ... 1px, 2px, 4px, 8px... hasta 40px */
+
+  --mlt-sys-max-width-1: 240px;
+  /* ... hasta 1200px */
+
+  --mlt-sys-box-shadow-1: 0 1px 2px rgba(23, 23, 23, 0.12), 0 1px 3px rgba(23, 23, 23, 0.08);
+  /* ... hasta el -5, cada vez más marcada */
 }
 ```
 
-Además de los colores hay tokens de **fuentes** (`--mlt-sys-font-*`, con un `--mlt-sys-font-default`), **tamaños de letra** (`--mlt-sys-font-size-1` a `-11`), **márgenes** (`--mlt-sys-margin-0` a `-10`), **paddings** (`--mlt-sys-padding-0` a `-10`), **redondeo de esquinas** (`--mlt-sys-border-radius-1` a `-4`) y **anchos** (`--mlt-sys-width-0` a `-11`).
+Además de los colores hay tokens de **fuentes** (`--mlt-sys-font-*`, con un `--mlt-sys-font-default`), **tamaños de letra** (`--mlt-sys-font-size-1` a `-11`), **grosores de letra** (`--mlt-sys-font-weight-1` a `-3`), **interlineados** (`--mlt-sys-line-height-1` a `-3`), **márgenes** (`--mlt-sys-margin-0` a `-10`), **paddings** (`--mlt-sys-padding-0` a `-10`), **redondeo de esquinas** (`--mlt-sys-border-radius-1` a `-4`), **grosores y medidas pequeñas** (`--mlt-sys-width-0` a `-11`), **anchos máximos** (`--mlt-sys-max-width-1` a `-6`) y **sombras** (`--mlt-sys-box-shadow-1` a `-5`). Los que tienen el valor cero (`margin`, `padding` y `width`) empiezan en 0; los demás, en 1.
 
 **No se escriben a mano: los generan bucles SASS.** Los valores viven en los mapas y listas de `s01_utilities/_variables.scss` (`$colores`, `$colores-semanticos`, `$fuentes`, `$font-sizes`, `$margins`, `$paddings`…), y `s03_base/_system-tokens.scss` los transforma en el `:root` con `@each` y `@for`:
 
@@ -98,25 +112,32 @@ $colores-semanticos: (
   'alternativo': 'naranja',
   'peligroso': 'rojo'
 );
+
+// Va aparte de $fuentes porque también se la pide mat.theme en styles.scss
+$familia-sans: (-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
 ```
 
 ```scss
 // En s03_base/_system-tokens.scss
+@use 'sass:list';
+@use 'sass:map';
+@use '../s01_utilities' as u;
+
 :root {
-  @each $nombre, $tonos in $colores {
+  @each $nombre, $tonos in u.$colores {
     @for $i from 1 through list.length($tonos) {
       --mlt-sys-color-#{$nombre}-#{$i}: #{list.nth($tonos, $i)};
     }
   }
 
   // Cada tono de un color semántico apunta al mismo tono de su gama
-  @each $nombre, $gama in $colores-semanticos {
-    @for $i from 1 through list.length(map.get($colores, $gama)) {
+  @each $nombre, $gama in u.$colores-semanticos {
+    @for $i from 1 through list.length(map.get(u.$colores, $gama)) {
       --mlt-sys-color-#{$nombre}-#{$i}: var(--mlt-sys-color-#{$gama}-#{$i});
     }
   }
 
-  // ... y lo mismo con fuentes, font-sizes, margins, paddings, border-radius y widths
+  // ... y lo mismo con las fuentes y el resto de listas
 }
 ```
 
@@ -138,8 +159,8 @@ Con los tokens de sistema, el botón —ya con su nombre BEM, `c-boton`— queda
   cursor: pointer;
   text-decoration: none;
 
-  border-color: var(--mlt-sys-color-principal-5);
-  background-color: var(--mlt-sys-color-principal-5);
+  border-color: var(--mlt-sys-color-principal-4);
+  background-color: var(--mlt-sys-color-principal-4);
   color: var(--mlt-sys-color-blanco-9);
 }
 ```
@@ -151,7 +172,7 @@ Todavía se puede mejorar: en vez de usar los tokens de sistema directamente en 
 ```scss
 .c-boton {
   /* Tokens de diseño: decisiones del diseñador, un valor cada uno */
-  --boton-color: var(--mlt-sys-color-principal-5);
+  --boton-color: var(--mlt-sys-color-principal-4);
   --boton-color-texto: var(--mlt-sys-color-blanco-9);
 
   --boton-font-family: var(--mlt-sys-font-default);
@@ -183,7 +204,7 @@ La ventaja: para cambiar el botón no hay que buscar entre sus propiedades, **to
 
 ```scss
 .c-aviso .c-boton {
-  --boton-color: var(--mlt-sys-color-peligroso-5);
+  --boton-color: var(--mlt-sys-color-peligroso-3);
 }
 ```
 
@@ -196,9 +217,9 @@ El botón pasa a tener dos grupos de modificadores: la **función** (`c-boton--f
 ```scss
 .c-boton {
   /* Tokens de diseño: decisiones del diseñador, un valor cada uno */
-  --boton-color-normal: var(--mlt-sys-color-principal-5);
-  --boton-color-alternativa: var(--mlt-sys-color-alternativo-5);
-  --boton-color-peligrosa: var(--mlt-sys-color-peligroso-5);
+  --boton-color-normal: var(--mlt-sys-color-principal-4);
+  --boton-color-alternativa: var(--mlt-sys-color-alternativo-3);
+  --boton-color-peligrosa: var(--mlt-sys-color-peligroso-3);
   --boton-color-texto-primaria: var(--mlt-sys-color-blanco-9);
 
   --boton-font-family: var(--mlt-sys-font-default);
@@ -277,6 +298,12 @@ Y los **modificadores solo cambian el estado, nunca los tokens**:
 <button class="c-boton c-boton--funcion-peligrosa c-boton--importancia-secundaria">Borrar</button>
 ```
 
+En la app el botón es un componente de Angular (`/front/src/app/shared/ui/componentes/boton/`), que pone esas clases a partir de sus entradas:
+
+```html
+<button boton funcion="peligrosa" importancia="secundaria">Borrar</button>
+```
+
 Los detalles que conviene ver en este ejemplo:
 
 - **El `transparent` no es un token**: es una palabra clave de CSS y no hay nada que el diseñador pueda elegir. La secundaria y la terciaria quedan bien sobre cualquier fondo, y el borde transparente de la terciaria está solo para que el botón no cambie de tamaño: un truco de CSS, no una decisión de diseño.
@@ -325,18 +352,18 @@ Si en `.c-boton--size-l` se pusiera directamente `font-size: var(--boton-font-si
 
 ### `:hover` es un modificador más
 
-Al pasar el ratón por encima el color se oscurece un poco, y el tono oscuro **se elige de la paleta**: el tono `-4` de la misma gama en vez del `-5`. No hacen falta tokens de sistema nuevos, porque ya están en el sistema. Lo que se añade es:
+Al pasar el ratón por encima el color se oscurece un poco, y el tono oscuro **se elige de la paleta**: el anterior de la misma gama, como el `-3` del principal en vez del `-4`. No hacen falta tokens de sistema nuevos, porque ya están en el sistema. Lo que se añade es:
 
-- **Tokens de diseño** con el color de cada función con el ratón encima: `--boton-color-normal-hover`, `--boton-color-alternativa-hover` y `--boton-color-peligrosa-hover`, por defecto el tono `-4` de su color semántico.
+- **Tokens de diseño** con el color de cada función con el ratón encima: `--boton-color-normal-hover`, `--boton-color-alternativa-hover` y `--boton-color-peligrosa-hover`, por defecto el tono anterior al de su función.
 - **Estado privado** `--boton-privateState-color-hover`: el color de hover que le toca al botón según su función. Lo prepara el modificador de función, junto a `--boton-privateState-color`.
 - **El `:hover`**, que **funciona como un modificador más** que pone el navegador: solo cambia el estado, copiando el color de hover al color actual:
 
 ```scss
 .c-boton {
   // Tokens de diseño: el color de hover de cada función
-  --boton-color-normal-hover: var(--mlt-sys-color-principal-4);
-  --boton-color-alternativa-hover: var(--mlt-sys-color-alternativo-4);
-  --boton-color-peligrosa-hover: var(--mlt-sys-color-peligroso-4);
+  --boton-color-normal-hover: var(--mlt-sys-color-principal-3);
+  --boton-color-alternativa-hover: var(--mlt-sys-color-alternativo-2);
+  --boton-color-peligrosa-hover: var(--mlt-sys-color-peligroso-2);
 
   // La función deja preparado también el color de hover
   &--funcion-normal {
@@ -380,9 +407,9 @@ Nuestro sistema es una versión sencilla de lo que hace Angular Material:
 
 |  | Angular Material | Nuestro sistema |
 | --- | --- | --- |
-| Token de sistema | `--mat-sys-primary` | `--mlt-sys-color-principal-5` |
+| Token de sistema | `--mat-sys-primary` | `--mlt-sys-color-principal-4` |
 | Token de diseño | `--mat-button-filled-container-color` | `--boton-color-normal` |
-| El token de diseño toma el valor de un token de sistema | `var(--mat-button-filled-container-color, var(--mat-sys-primary))` | `--boton-color-normal: var(--mlt-sys-color-principal-5)` |
+| El token de diseño toma el valor de un token de sistema | `var(--mat-button-filled-container-color, var(--mat-sys-primary))` | `--boton-color-normal: var(--mlt-sys-color-principal-4)` |
 | Cambiar un componente | mixin `mat.button-overrides(…)` | redefinir sus tokens de diseño `--boton-*` (nunca el `privateState`) |
 | Cambiar todo el sistema | el tema (`mat.theme`) | cambiar las variables de SASS que generan las `--mlt-sys-*` |
 | Variantes del componente | `matButton="filled"`, `"outlined"`, `"text"` | modificadores `--importancia-primaria`, `-secundaria`, `-terciaria` |

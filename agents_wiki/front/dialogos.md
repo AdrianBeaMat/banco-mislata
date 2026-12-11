@@ -14,7 +14,7 @@ Dónde va cada carpeta y quién puede importar a quién lo define [la estructura
 
 Un diálogo nuevo son **dos piezas que van en la misma carpeta**:
 
-- El **componente de contenido**: un componente normal, con su HTML, su CSS y su TS. El HTML es lo que se ve dentro de la ventana, **envuelto en `<mlt-dialogo>`**, que pone el marco: título y botón de cerrar.
+- El **componente de contenido**: un componente con su HTML y su TS, sin selector y **sin `.scss`**: el aspecto lo ponen `mlt-dialogo` y los componentes que lleva dentro. El HTML es lo que se ve dentro de la ventana, **envuelto en `<mlt-dialogo>`**, que pone el marco: título y botón de cerrar.
 - El **servicio**: lo que se llama desde TypeScript. Tiene un único método `open()` cuyo **primer argumento es siempre la `ConfiguracionDialogo`** (el título y, si hace falta, el ancho); detrás van los argumentos propios del diálogo.
 
 La `ConfiguracionDialogo` lleva tres datos:
@@ -109,9 +109,9 @@ El componente de contenido (`dialogo-confirmar.ts`):
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogClose } from '@angular/material/dialog';
 
+import { Boton } from '../../componentes/boton/boton';
 import { Dialogo } from '../../componentes/dialogo/dialogo';
 
 export interface DatosDialogoConfirmar {
@@ -122,7 +122,7 @@ export interface DatosDialogoConfirmar {
 // Pregunta antes de una acción que no tiene vuelta atrás. Se abre con DialogoConfirmarService.open(), que
 // devuelve true solo si se pulsa el botón de aceptar.
 @Component({
-  imports: [Dialogo, MatButton, MatDialogClose],
+  imports: [Boton, Dialogo, MatDialogClose],
   templateUrl: './dialogo-confirmar.html',
 })
 export class DialogoConfirmar {
@@ -130,14 +130,14 @@ export class DialogoConfirmar {
 }
 ```
 
-Su HTML, con los dos botones que cierran el diálogo con `[mat-dialog-close]`:
+Su HTML, con los dos botones, que son los de la app (`<button boton>`) y cierran el diálogo con `[mat-dialog-close]`:
 
 ```html
 <mlt-dialogo [titulo]="data.titulo">
   <p>{{ data.texto }}</p>
   <div class="l-flex l-flex--justify-content-flex-end l-flex--gap-3">
-    <button matButton type="button" [mat-dialog-close]="false">Cancelar</button>
-    <button matButton="filled" type="button" [mat-dialog-close]="true">Aceptar</button>
+    <button boton type="button" importancia="terciaria" [mat-dialog-close]="false">Cancelar</button>
+    <button boton type="button" [mat-dialog-close]="true">Aceptar</button>
   </div>
 </mlt-dialogo>
 ```
@@ -196,12 +196,12 @@ async borrar(): Promise<void> {
 
 ## El marco: mlt-dialogo
 
-Para que todo lo anterior funcione hay que crear **una sola vez** el componente `<mlt-dialogo>`, en `shared/ui/componentes/dialogo/`. Hace dos cosas:
+Todos los diálogos usan el mismo componente `<mlt-dialogo>`, que está en `shared/ui/componentes/dialogo/`. Hace dos cosas:
 
 - Darle la **forma de ventana** a cualquier diálogo: cabecera con el título, botón × de cerrar y zona de contenido. Así todos los diálogos se ven igual.
-- Definir la clase **`ConfiguracionDialogo`** (título y tamaño), que todos los servicios de diálogo usan como primer argumento de su `open()`.
+- Definir la interfaz **`ConfiguracionDialogo`** (título y tamaño), que todos los servicios de diálogo usan como primer argumento de su `open()`.
 
-Sus ficheros **se copian tal cual y no hay que modificarlos**:
+Para hacer un diálogo nuevo **no hay que modificar sus ficheros**:
 
 ```
 src/
@@ -281,9 +281,9 @@ Un diálogo son dos piezas en una misma carpeta, con su componente de contenido 
 | Diálogo | Carpeta |
 | --- | --- |
 | **Reutilizable** (lo abre cualquier parte de la app) | `shared/ui/dialogos/<nombre>/` |
-| **De una funcionalidad** (solo lo usa esa funcionalidad) | `features/<funcionalidad>/dialogos/<nombre>/` |
+| **De una funcionalidad** (trata de algo suyo, aunque lo abra otra) | `features/<funcionalidad>/dialogos/<nombre>/` |
 
-Los ejemplos de arriba (`dialogo-mensaje` y `dialogo-confirmar`), que sirven a cualquier pantalla, van en `shared/ui/dialogos/`; un diálogo que solo abre el formulario de municipios iría en `features/municipio/dialogos/`.
+Los ejemplos de arriba (`dialogo-mensaje` y `dialogo-confirmar`), que sirven a cualquier pantalla, van en `shared/ui/dialogos/`; un diálogo que solo abre el formulario de municipios iría en `features/municipio/dialogos/`. La ficha de un movimiento está en `features/movement/dialogos/`, aunque la abre el detalle de la cuenta.
 
 ---
 

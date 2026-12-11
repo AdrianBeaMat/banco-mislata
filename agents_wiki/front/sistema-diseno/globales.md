@@ -61,7 +61,7 @@ Hay un grupo de globales por cada tipo de valor del sistema. Por ejemplo, para l
 }
 ```
 
-Y lo mismo con los paddings (`g--padding-N`, `g--padding-horizontal-N`, `g--padding-vertical-N`, `g--padding-top-N`…). Otros grupos: tamaños de letra (`g--font-size-1`…`g--font-size-11`), fuentes (`g--font-sans-serif`, `g--font-serif`, `g--font-monospace`) y colores (`g--color-principal-5`, `g--background-color-azul-5`, `g--border-color-peligroso-3`…, para todas las gamas de `$colores`, los semánticos y sus tonos).
+Y lo mismo con los paddings (`g--padding-N`, `g--padding-horizontal-N`, `g--padding-vertical-N`, `g--padding-top-N`…). Otros grupos: letra (`g--font-size-1`…`g--font-size-11`, `g--font-weight-N`, `g--line-height-N`), fuentes (`g--font-sans-serif`, `g--font-serif`, `g--font-monospace`), caja (`g--max-width-N`, `g--border-width-N`, `g--border-radius-N`, `g--box-shadow-N`) y colores (`g--color-principal-4`, `g--background-color-azul-5`, `g--border-color-peligroso-3`…, para todas las gamas de `$colores`, los semánticos y sus tonos).
 
 El número final es **el índice del token**: `g--font-size-5` no son «5 píxeles», es el token `--mlt-sys-font-size-5`. Así las clases no conocen valores, solo nombres de tokens, y cambiar el tema no rompe ninguna global.
 
@@ -72,18 +72,23 @@ Todas las globales son iguales cambiando el número, así que **no se escriben a
 ```scss
 // En un fichero de s06_global, con las variables de _variables.scss
 @use "sass:list";
-@use "sass:map";
+@use "../s01_utilities" as u;
 
-@for $i from 1 through list.length($font-sizes) {
+@for $i from 1 through list.length(u.$font-sizes) {
   .g--font-size-#{$i} {
     font-size: var(--mlt-sys-font-size-#{$i}) !important;
   }
 }
 
-@for $i from 0 through list.length($margins) - 1 {
+// Primero, todos los lados
+@for $i from 0 through list.length(u.$margins) - 1 {
   .g--margin-#{$i} {
     margin: var(--mlt-sys-margin-#{$i}) !important;
   }
+}
+
+// Después, cada eje
+@for $i from 0 through list.length(u.$margins) - 1 {
   .g--margin-horizontal-#{$i} {
     margin-left: var(--mlt-sys-margin-#{$i}) !important;
     margin-right: var(--mlt-sys-margin-#{$i}) !important;
@@ -92,7 +97,10 @@ Todas las globales son iguales cambiando el número, así que **no se escriben a
     margin-top: var(--mlt-sys-margin-#{$i}) !important;
     margin-bottom: var(--mlt-sys-margin-#{$i}) !important;
   }
+}
 
+// Y al final, cada lado
+@for $i from 0 through list.length(u.$margins) - 1 {
   @each $lado in (top, bottom, left, right) {
     .g--margin-#{$lado}-#{$i} {
       margin-#{$lado}: var(--mlt-sys-margin-#{$i}) !important;
@@ -104,8 +112,9 @@ Todas las globales son iguales cambiando el número, así que **no se escriben a
 Los detalles de los bucles:
 
 - **`@for $i from 1 through`**: los tamaños de letra empiezan en 1 (`g--font-size-1`).
-- **`@for $i from 0 through list.length($margins) - 1`**: los márgenes empiezan en 0 (el token `--mlt-sys-margin-0`), así que el bucle llega hasta la longitud menos uno.
+- **`@for $i from 0 through list.length(u.$margins) - 1`**: los márgenes empiezan en 0 (el token `--mlt-sys-margin-0`), así que el bucle llega hasta la longitud menos uno.
 - **`@each $lado in (top, bottom, left, right)`**: las cuatro clases de cada lado salen del mismo código.
+- **Tres bucles, del más general al más concreto**: todas llevan `!important`, así que en un mismo tag gana la última del CSS. Así `g--margin-6 g--margin-top-2` pone 6 en todos los lados menos arriba. Con un solo bucle, `g--margin-6` saldría después que `g--margin-top-2` y la anularía.
 
 Los paddings se generan igual que los márgenes, y los colores con el mismo patrón de `@each` sobre `$colores` y `$colores-semanticos` que genera [los tokens](tokens.md). Cada tipo de global vive en su fichero de `s06_global` —`_g-tipografia.scss`, `_g-espaciado.scss`, `_g-color.scss`…—, y añadir un valor nuevo al sistema es añadirlo a su mapa: las clases aparecen solas.
 
@@ -142,15 +151,13 @@ Dos reglas del CSS final que conviene no olvidar:
 - **Las versiones con sufijo van siempre después de las base.** Las dos llevan `!important`, así que decide el orden del CSS: si la `@fulldesktop` se genera antes que la base, gana la base y el sufijo no hace nada. Por eso cada fichero de `s06_global` genera primero las base y después las responsivas.
 - **`@` se escapa en el nombre de la clase** —`.g--font-size-8\@fulldesktop`—, igual que en el CSS plano.
 
-También las generan bucles, con un `@each` sobre el mapa `$breakpoints`:
+De las dos reglas se encarga el mixin `base-y-responsivas` de `s01_utilities/_mixins.scss`. Genera lo que lleva dentro una vez sin sufijo y después, recorriendo el mapa `$breakpoints`, una vez por breakpoint dentro de su media query, con el sufijo ya escapado. Los bucles de antes se escriben dentro de él y añaden `#{$sufijo}` al nombre de la clase:
 
 ```scss
-@each $nombre, $ancho in $breakpoints {
-  @media (min-width: $ancho) {
-    @for $i from 1 through list.length($font-sizes) {
-      .g--font-size-#{$i}\@#{$nombre} {
-        font-size: var(--mlt-sys-font-size-#{$i}) !important;
-      }
+@include u.base-y-responsivas using ($sufijo) {
+  @for $i from 1 through list.length(u.$font-sizes) {
+    .g--font-size-#{$i}#{$sufijo} {
+      font-size: var(--mlt-sys-font-size-#{$i}) !important;
     }
   }
 }

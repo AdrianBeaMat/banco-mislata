@@ -32,9 +32,9 @@ Dónde encaja `styles/` en el conjunto del front está en [la arquitectura del f
 
 Las herramientas de SASS del sistema. **Nada de esta carpeta genera CSS por sí solo**: son solo variables, funciones y mixins que usan los demás.
 
-- `_variables.scss`: las variables de SASS del sistema, los mapas y listas `$colores`, `$font-sizes`, `$margins`, `$paddings`, `$breakpoints`… de los que salen [los tokens](tokens.md) y [las globales](globales.md). **Cambiar el tema toca solo este fichero.**
+- `_variables.scss`: las variables de SASS del sistema, los mapas y listas `$colores`, `$font-sizes`, `$margins`, `$paddings`, `$breakpoints`… de los que salen [los tokens](tokens.md) y [las globales](globales.md). Es el único fichero con colores y tamaños escritos a mano. **Cambiar el tema toca solo este fichero.**
 - `_functions.scss`: las funciones de SASS.
-- `_mixins.scss`: los mixins de SASS.
+- `_mixins.scss`: los mixins de SASS. `desde` aplica su contenido a partir de un breakpoint, y `base-y-responsivas` genera unas clases y sus versiones con sufijo ([Globales](globales.md)).
 - `_index.scss`: los `@forward` de cada fichero de la carpeta:
 
 ```scss
@@ -75,16 +75,16 @@ Lo que necesitan todas las páginas antes de cualquier componente:
 
 - `_system-tokens.scss`: el `:root` con los **tokens de sistema `--mlt-sys-*`**, generados con bucles SASS desde las variables de `_variables.scss`. Qué son y cómo se usan, en [Tokens](tokens.md).
 - `_reset.scss`: el reset que usemos.
-- `_typography.scss`: para importar tipos de letra.
+- `_typography.scss`: la letra y los colores de partida de la página. Los tipos de letra se cargan en `index.html`.
 
 ### s04_components y s05_layouts — los bloques
 
-- `s04_components/`: un fichero por cada **bloque `c-`** que **no sea de Angular**, como `_c-boton.scss` o `_c-panel.scss`. Cómo se nombran, en [BEM](bem.md).
+- `s04_components/`: un fichero por cada **bloque `c-`** que **no sea de Angular**, como `_c-panel.scss` o `_c-menu.scss`. Hoy no hay ninguno, porque todos los componentes son de Angular. Cómo se nombran, en [BEM](bem.md).
 - `s05_layouts/`: un fichero por cada **bloque de tipo Layout `l-`**, como `_l-flex.scss` o `_l-columns.scss`. Sus reglas, en [Layout](layout.md).
 
 ```scss
-@forward "./_c-boton.scss";
 @forward "./_c-panel.scss";
+@forward "./_c-menu.scss";
 ```
 
 ### s06_global — los modificadores globales
@@ -122,7 +122,7 @@ html {
 }
 ```
 
-`mat.theme` obliga a darle una paleta, pero `mat.theme-overrides` reescribe después todos los colores con nuestros tokens, así que **esa paleta no se ve en ningún sitio**: los colores se cambian en `s01_utilities/_variables.scss`.
+`mat.theme` obliga a darle una paleta, pero `mat.theme-overrides` reescribe después los colores con nuestros tokens, así que **esa paleta no se ve en ningún sitio**: los colores se cambian en `s01_utilities/_variables.scss`.
 
 Con Angular **el CSS lo genera `ng serve` y `ng build`**: no hay que instalar SASS, ni ejecutar `npx sass`, ni enlazar el CSS en el HTML, y **no existe `src/styles.css`**.
 
@@ -130,11 +130,25 @@ Ojo con `ng add @angular/material`: escribe su código al **principio** de `styl
 
 ## El .scss de un componente
 
-Cada componente de Angular tiene su propio `.scss`, escrito igual que un fichero de `s04_components`: con [BEM](bem.md), [tokens](tokens.md) y [globales](globales.md). Si usa algo de `s01_utilities` (variables, funciones o mixins), se importa con `@use` como en `styles/`, pero **con la ruta larga**: desde la carpeta de un componente hay que subir cinco carpetas (`boton`, `componentes`, `ui`, `shared` y `app`) para llegar a `src`.
+Un componente de Angular con aspecto propio tiene su `.scss`, escrito igual que un fichero de `s04_components`: con [BEM](bem.md), [tokens](tokens.md) y [globales](globales.md). Si usa algo de `s01_utilities` (variables, funciones o mixins), se importa con `@use` como en `styles/`, pero **con la ruta larga**: desde la carpeta de un componente hay que subir cinco carpetas (`boton`, `componentes`, `ui`, `shared` y `app`) para llegar a `src`.
 
 ```scss
 @use "../../../../../styles/s01_utilities/index" as utilidades;
 ```
+
+El bloque BEM es la propia etiqueta del componente: la clase se pone en el `host`, con `ViewEncapsulation.None`. Con la encapsulación normal de Angular, un selector como `.c-titulo` no alcanza a la etiqueta del componente, solo a lo que hay en su plantilla; y sin ella las clases no chocan, porque BEM ya les da un nombre único.
+
+```typescript
+@Component({
+  selector: 'mlt-titulo',
+  templateUrl: './titulo.html',
+  styleUrl: './titulo.scss',
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'c-titulo', '[class.c-titulo--tamanyo-xl]': 'tamanyoXl()' },
+})
+```
+
+El prefijo es `c-`, o `l-` en los de `shared/ui/layout/` (`l-pagina`). Los modificadores también los pone el componente, a partir de sus entradas.
 
 Y un componente con interfaz se hace **de una de las dos formas, no de las dos**:
 
@@ -143,7 +157,7 @@ Y un componente con interfaz se hace **de una de las dos formas, no de las dos**
 | **Solo CSS** | el fichero `s04_components/_c-boton.scss` (o `s05_layouts/_l-flex.scss`) | con su clase: `<button class="c-boton">` |
 | **Componente de Angular** | la carpeta `app/shared/ui/componentes/boton/`, con su `.ts`, `.html` y `.scss` | con su selector: `<button boton>` |
 
-Mantener las dos versiones del mismo componente duplica el estilo; por qué se decidió así está en [el ADR del tema](ADR.md). La carpeta de `app` que elija cada componente —`shared/ui` si es reutilizable, `features/<funcionalidad>/` si solo lo usa una funcionalidad— está en [la arquitectura del front](../arquitectura.md).
+El botón de la app es de la segunda forma, `<button boton>`. Mantener las dos versiones del mismo componente duplica el estilo; por qué se decidió así está en [el ADR del tema](ADR.md). La carpeta de `app` que elija cada componente —`shared/ui` si es reutilizable, `features/<funcionalidad>/` si es de una funcionalidad— está en [la arquitectura del front](../arquitectura.md).
 
 ---
 

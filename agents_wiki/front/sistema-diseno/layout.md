@@ -28,10 +28,10 @@ Un ejemplo con áreas con nombre: el layout que deja un botón pegado a la izqui
 ```html
 <div class="l-extremo">
     <div class="l-extremo__area-izquierda">
-        <button class="c-boton">Pulsar Izquierda</button>
+        <button boton>Pulsar Izquierda</button>
     </div>
     <div class="l-extremo__area-derecha">
-        <button class="c-boton">Pulsar Derecha</button>
+        <button boton>Pulsar Derecha</button>
     </div>
 </div>
 ```
@@ -50,14 +50,14 @@ Un ejemplo con áreas con nombre: el layout que deja un botón pegado a la izqui
 }
 ```
 
-El truco del `margin-*: auto` empuja cada área a su extremo. Fíjate en que el CSS del bloque **solo posiciona**: ni un color ni una fuente; los `c-boton` llevan su aspecto ellos mismos.
+El truco del `margin-*: auto` empuja cada área a su extremo. Fíjate en que el CSS del bloque **solo posiciona**: ni un color ni una fuente; los botones llevan su aspecto ellos mismos.
 
-Y como el layout no va a chocar con el componente, en un área se puede incluso poner el componente directamente, con las dos clases en el mismo tag:
+El componente va **dentro** del área, no en el mismo tag: el botón ya lleva su clase de bloque, `c-boton`, y en cada tag solo puede haber una de bloque o de elemento ([BEM](bem.md)). Si el área no necesita su clase —la regla 4—, el `div` sobra y el componente es directamente el hijo del layout:
 
 ```html
-<div class="l-extremo">
-    <button class="l-extremo__area-izquierda c-boton">Pulsar Izquierda</button>
-    <button class="l-extremo__area-derecha c-boton">Pulsar Derecha</button>
+<div class="l-flex l-flex--justify-content-flex-end l-flex--gap-3">
+    <button boton importancia="terciaria">Cancelar</button>
+    <button boton>Aceptar</button>
 </div>
 ```
 
@@ -93,7 +93,7 @@ El bloque `l-flex` es un contenedor flex: el padre pone el `display: flex`, y lo
 }
 ```
 
-Los modificadores siguen [BEM](bem.md): los del padre —`--direction-row`, `--justify-content-center`— cambian cómo se coloca el conjunto entero, y los del área —`__area--grow2`— solo esa área, que aquí ocupa el doble de espacio sobrante que las demás. Para cada valor de `flex-direction` y `justify-content` que haga falta en la app se crea su modificador —`--direction-column`, `--justify-content-space-between`…—.
+Los modificadores siguen [BEM](bem.md): los del padre —`--direction-row`, `--justify-content-center`— cambian cómo se coloca el conjunto entero, y los del área —`__area--grow2`— solo esa área, que aquí ocupa el doble de espacio sobrante que las demás. Para cada valor de `flex-direction` y `justify-content` que haga falta en la app se crea su modificador —`--direction-column`, `--justify-content-space-between`…—. La separación entre áreas la pone `--gap-N`, también en `l-columns`, con la escala de los márgenes.
 
 Un área puede contener **otro bloque de layout**, áreas dentro de áreas:
 
@@ -244,6 +244,34 @@ Y en `l-columns` los modificadores de 1 a 12 columnas **no se escriben a mano: l
 ```
 
 Con el bucle, el layout acepta de 1 a 12 columnas —`l-columns--1`…`l-columns--12`— sin repetir una sola línea, y añadir más sería cambiar el `12` del `@for`.
+
+## Layouts responsivos
+
+Las columnas y el `--span2` de `l-columns` y la dirección de `l-flex` tienen versiones con los sufijos `@tablet`, `@desktop` y `@fulldesktop`, que funcionan como en [las globales](globales.md): la base en el HTML y el sufijo para lo que cambia.
+
+```html
+<div class="l-columns l-columns--1 l-columns--2@tablet l-columns--4@desktop">
+  <div class="l-columns__area l-columns__area--span2@tablet"></div>
+  <div class="l-columns__area"></div>
+  <div class="l-columns__area"></div>
+</div>
+```
+
+El `--span2` lleva aquí sufijo porque, con una sola columna, `span 2` obligaría al grid a crear otra. Se generan con el mismo mixin que las globales, dentro del bloque:
+
+```scss
+.l-columns {
+  @include u.base-y-responsivas using ($sufijo) {
+    @for $i from 1 through 12 {
+      &--#{$i}#{$sufijo} {
+        grid-template-columns: repeat($i, 1fr);
+      }
+    }
+  }
+}
+```
+
+Si otro modificador necesita cambiar con la pantalla, se mete dentro del mixin.
 
 ---
 
