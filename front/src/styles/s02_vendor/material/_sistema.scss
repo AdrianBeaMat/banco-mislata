@@ -1,0 +1,72 @@
+@use '@angular/material' as mat;
+
+// =============================================================
+// Sistema de Material
+// Traduce los tokens semánticos del proyecto a los --mat-sys-*.
+// Se aplica después de mat.theme para que sus valores ganen.
+// =============================================================
+
+@mixin aplicar-sistema() {
+  @include mat.theme-overrides((
+    // Marca
+    primary: var(--mlt-sys-color-principal),
+    on-primary: var(--mlt-sys-color-sobre-principal),
+    primary-container: var(--mlt-sys-color-contenedor-principal),
+    on-primary-container: var(--mlt-sys-color-sobre-contenedor-principal),
+
+    secondary: var(--mlt-sys-color-secundario),
+    on-secondary: var(--mlt-sys-color-sobre-secundario),
+    secondary-container: var(--mlt-sys-color-contenedor-secundario),
+    on-secondary-container: var(--mlt-sys-color-sobre-contenedor-secundario),
+
+    tertiary: var(--mlt-sys-color-terciario),
+    on-tertiary: var(--mlt-sys-color-sobre-terciario),
+    tertiary-container: var(--mlt-sys-color-contenedor-terciario),
+    on-tertiary-container: var(--mlt-sys-color-sobre-contenedor-terciario),
+
+    // Estados
+    error: var(--mlt-sys-color-peligro),
+    on-error: var(--mlt-sys-color-sobre-peligro),
+    error-container: var(--mlt-sys-color-contenedor-peligro),
+    on-error-container: var(--mlt-sys-color-sobre-contenedor-peligro),
+
+    // Superficies
+    background: var(--mlt-sys-color-fondo),
+    on-background: var(--mlt-sys-color-sobre-fondo),
+    surface: var(--mlt-sys-color-superficie),
+    on-surface: var(--mlt-sys-color-sobre-superficie),
+    surface-variant: var(--mlt-sys-color-superficie-variante),
+    on-surface-variant: var(--mlt-sys-color-sobre-superficie-variante),
+    surface-tint: var(--mlt-sys-color-principal),
+    outline: var(--mlt-sys-color-contorno),
+    outline-variant: var(--mlt-sys-color-contorno-variante),
+    inverse-surface: var(--mlt-sys-color-inverso-fondo),
+    inverse-on-surface: var(--mlt-sys-color-inverso-sobre-fondo),
+    inverse-primary: var(--mlt-sys-color-inverso-principal),
+    scrim: var(--mlt-sys-color-velo),
+    shadow: var(--mlt-sys-color-inverso-fondo),
+
+    // Formas
+    corner-none: var(--mlt-sys-radius-0),
+    corner-extra-small: var(--mlt-sys-radius-4),
+    corner-small: var(--mlt-sys-radius-8),
+    corner-medium: var(--mlt-sys-radius-12),
+    corner-large: var(--mlt-sys-radius-16),
+    corner-extra-large: var(--mlt-sys-radius-24),
+    corner-full: var(--mlt-sys-radius-64),
+
+    // Elevación
+    level0: none,
+    level1: var(--mlt-sys-shadow-sm),
+    level2: var(--mlt-sys-shadow-md),
+    level3: var(--mlt-sys-shadow-lg),
+    level4: var(--mlt-sys-shadow-lg),
+    level5: var(--mlt-sys-shadow-lg),
+
+    // Estados
+    hover-state-layer-opacity: var(--mlt-sys-opacity-0-1),
+    focus-state-layer-opacity: var(--mlt-sys-opacity-0-1),
+    pressed-state-layer-opacity: var(--mlt-sys-opacity-0-2),
+    dragged-state-layer-opacity: var(--mlt-sys-opacity-0-2),
+  ));
+}

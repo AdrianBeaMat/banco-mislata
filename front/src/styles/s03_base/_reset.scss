@@ -1,0 +1,51 @@
+// =============================================================
+// Reset
+// =============================================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mlt-sys-font-family);
+  font-size: var(--mlt-sys-font-size-16);
+  line-height: var(--mlt-sys-line-height-1-5);
+  color: var(--mlt-sys-color-texto);
+  background: var(--mlt-sys-color-fondo);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--mlt-sys-color-enlace);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}

@@ -1,0 +1,22 @@
+.c-mensajes {
+  display: flex;
+  gap: var(--mlt-sys-spacing-12);
+  padding: var(--mlt-sys-spacing-16);
+  border: var(--mlt-sys-border-width-1) solid var(--mlt-sys-color-peligro);
+  border-radius: var(--mlt-sys-radius-12);
+  background: var(--mlt-sys-color-contenedor-peligro);
+  color: var(--mlt-sys-color-sobre-contenedor-peligro);
+}
+
+.c-mensajes__icono {
+  flex: none;
+  color: var(--mlt-sys-color-peligro);
+}
+
+.c-mensajes__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mlt-sys-spacing-4);
+  margin: 0;
+  padding-left: var(--mlt-sys-spacing-16);
+}

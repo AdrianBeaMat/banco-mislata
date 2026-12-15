@@ -1,0 +1,22 @@
+// =============================================================
+// c-baldosa
+// El cuadrado con un icono que sale en títulos, tarjetas y cabecera.
+// =============================================================
+
+.c-baldosa {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--mlt-sys-size-48);
+  height: var(--mlt-sys-size-48);
+  border-radius: var(--mlt-sys-radius-12);
+  background: var(--mlt-sys-color-contenedor-principal);
+  color: var(--mlt-sys-color-principal);
+
+  mat-icon {
+    width: var(--mlt-sys-font-size-24);
+    height: var(--mlt-sys-font-size-24);
+    font-size: var(--mlt-sys-font-size-24);
+  }
+}

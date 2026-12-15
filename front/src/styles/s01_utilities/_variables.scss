@@ -1,0 +1,62 @@
+@use 'sass:list';
+
+// =============================================================
+// Variables globales del proyecto
+// =============================================================
+
+// -------------------------------------------------------------
+// ESCALAS DEL SISTEMA
+// Las escalas se generan con listas y bucles @for.
+// -------------------------------------------------------------
+
+$espaciados:      0px, 4px, 8px, 12px, 16px, 20px, 24px, 32px, 40px, 48px, 64px, 80px, 96px;
+$font-sizes:      10px, 12px, 14px, 16px, 18px, 20px, 22px, 24px, 28px, 32px, 40px, 48px;
+$sizes:           0px, 1px, 2px, 4px, 8px, 16px, 24px, 32px, 48px, 64px, 96px, 128px, 256px;
+$border-radii:    0px, 2px, 4px, 6px, 8px, 12px, 16px, 20px, 24px, 32px, 40px, 48px, 64px;
+$border-widths:   0px, 1px, 2px, 3px, 4px, 6px, 8px;
+$line-heights:    1, 1.15, 1.25, 1.35, 1.5, 1.6, 1.75, 2;
+$font-weights:    100, 200, 300, 400, 500, 600, 700, 800, 900;
+$letter-spacings: 0px, 0.25px, 0.5px, 1px, 1.5px, 2px, 3px;
+$opacities:       0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1;
+$durations:       0ms, 100ms, 150ms, 200ms, 300ms, 400ms, 500ms;
+$easings:         ease, ease-in, ease-out, ease-in-out, linear;
+$z-indexes:       0, 1, 10, 100, 500;
+$breakpoints:     0px, 600px, 960px, 1280px, 1920px;
+
+// -------------------------------------------------------------
+// TIPOGRAFÍA
+// -------------------------------------------------------------
+
+$font-family:     'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+// -------------------------------------------------------------
+// PALETAS DE FUNCIÓN (componentes / estados)
+// principal   -> azul   (marca principal)
+// alternativo -> ámbar  (marca secundaria)
+// peligroso   -> rojo   (marca terciaria y error)
+// verde       -> verde  (éxito)
+// morados     -> morado (acento)
+// -------------------------------------------------------------
+
+$colores-principal:   #FAFCFF, #77A8FD, #4894FE, #147EFF, #0070E0, #005CAD, #014A7F, #012F4B, #011119;
+$colores-alternativo: #FEFAE6, #FDEBB0, #FAD67A, #F7BD40, #F59F0A, #BF7608, #8A4E05, #4F2A02, #190C01;
+$colores-peligroso:   #FEE8E6, #F9B7B4, #F08484, #E45358, #DB2433, #AC1B2C, #7F1022, #4B0614, #190107;
+$colores-verde:       #E6FEE7, #B8F5B9, #93E490, #6ED067, #4FBF40, #3F982F, #2D731C, #18470A, #081901;
+$colores-morados:     #FFFFFF, #EFD3FD, #DAA9F9, #C480F5, #A856F0, #8C2BEE, #6B0FDB, #5009B3, #35048B;
+
+// -------------------------------------------------------------
+// PALETAS DE COLOR
+// -------------------------------------------------------------
+
+$colores-gris:        #F8FAFC, #F1F5F9, #E1E7EF, #CBD5E1, #94A3B8, #65758B, #48566A, #344256, #1D283A;
+$colores-blanco:      #FFFFFF, #FFFFFF, #FFFFFF, #FCFCFD, #FCFCFD, #FCFCFD, #FCFDFD, #F7FBFD, #F5FCFF;
+
+// -------------------------------------------------------------
+// SOMBRAS
+// -------------------------------------------------------------
+
+$sombras: (
+  'sm': (0 1px 2px rgba(list.nth($colores-gris, 9), 0.06), 0 1px 3px rgba(list.nth($colores-gris, 9), 0.10)),
+  'md': (0 2px 4px rgba(list.nth($colores-gris, 9), 0.06), 0 4px 8px rgba(list.nth($colores-gris, 9), 0.08)),
+  'lg': (0 4px 8px rgba(list.nth($colores-gris, 9), 0.08), 0 12px 24px rgba(list.nth($colores-gris, 9), 0.12)),
+);

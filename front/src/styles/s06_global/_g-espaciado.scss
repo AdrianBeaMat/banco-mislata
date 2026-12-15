@@ -1,0 +1,17 @@
+// =============================================================
+// g-espaciado
+// =============================================================
+
+@each $n in 0, 4, 8, 12, 16, 24, 32 {
+  .g-mt-#{$n} {
+    margin-top: var(--mlt-sys-spacing-#{$n});
+  }
+
+  .g-mb-#{$n} {
+    margin-bottom: var(--mlt-sys-spacing-#{$n});
+  }
+
+  .g-p-#{$n} {
+    padding: var(--mlt-sys-spacing-#{$n});
+  }
+}

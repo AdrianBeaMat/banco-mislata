@@ -1,0 +1,24 @@
+.c-campo-lectura {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mlt-sys-spacing-4);
+}
+
+.c-campo-lectura__etiqueta {
+  color: var(--mlt-sys-color-texto-suave);
+  font-size: var(--mlt-sys-font-size-12);
+  font-weight: var(--mlt-sys-font-weight-600);
+  letter-spacing: var(--mlt-sys-letter-spacing-0-5);
+  text-transform: uppercase;
+}
+
+.c-campo-lectura__valor {
+  color: var(--mlt-sys-color-sobre-fondo);
+  font-size: var(--mlt-sys-font-size-24);
+  font-weight: var(--mlt-sys-font-weight-700);
+  line-height: var(--mlt-sys-line-height-1-25);
+}
+
+.c-campo-lectura__valor--pequeno {
+  font-size: var(--mlt-sys-font-size-16);
+}

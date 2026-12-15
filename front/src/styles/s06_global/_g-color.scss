@@ -1,0 +1,27 @@
+// =============================================================
+// g-color
+// =============================================================
+
+.g-color-texto {
+  color: var(--mlt-sys-color-texto);
+}
+
+.g-color-suave {
+  color: var(--mlt-sys-color-texto-suave);
+}
+
+.g-color-principal {
+  color: var(--mlt-sys-color-principal);
+}
+
+.g-color-peligro {
+  color: var(--mlt-sys-color-peligro);
+}
+
+.g-fondo-superficie {
+  background: var(--mlt-sys-color-superficie);
+}
+
+.g-fondo-principal {
+  background: var(--mlt-sys-color-contenedor-principal);
+}

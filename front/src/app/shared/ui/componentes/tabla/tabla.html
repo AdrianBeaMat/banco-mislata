@@ -1,0 +1,44 @@
+<table mat-table [dataSource]="filas()" class="c-tabla">
+  @for (columna of columnas(); track columna.clave) {
+    <ng-container [matColumnDef]="columna.clave">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        [class.c-tabla__cabecera--importe]="columna.tipo === 'importe'"
+      >
+        {{ columna.titulo }}
+      </th>
+
+      <td
+        mat-cell
+        *matCellDef="let fila"
+        [class.c-tabla__celda--importe]="columna.tipo === 'importe'"
+      >
+        @if (columna.tipo === 'moneda') {
+          {{ numero(fila, columna.clave) | currency: 'EUR' }}
+        } @else if (columna.tipo === 'importe') {
+          <span
+            class="c-tabla__importe"
+            [class.c-tabla__importe--positivo]="numero(fila, columna.clave) >= 0"
+            [class.c-tabla__importe--negativo]="numero(fila, columna.clave) < 0"
+          >
+            {{ numero(fila, columna.clave) | currency: 'EUR' }}
+          </span>
+        } @else {
+          {{ texto(fila, columna.clave) }}
+        }
+      </td>
+    </ng-container>
+  }
+
+  <tr mat-header-row *matHeaderRowDef="claves()"></tr>
+  <tr
+    mat-row
+    *matRowDef="let fila; columns: claves()"
+    [class.c-tabla__fila--seleccionable]="seleccionable()"
+    [attr.tabindex]="seleccionable() ? 0 : null"
+    (click)="seleccionar(fila)"
+    (keydown.enter)="seleccionar(fila)"
+    (keydown.space)="seleccionarConEspacio(fila, $event)"
+  ></tr>
+</table>

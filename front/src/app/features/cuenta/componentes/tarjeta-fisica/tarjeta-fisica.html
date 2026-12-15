@@ -1,0 +1,34 @@
+<article
+  class="c-tarjeta-fisica"
+  [class.c-tarjeta-fisica--no-activa]="noActiva()"
+>
+  <span class="c-tarjeta-fisica__brillo" aria-hidden="true"></span>
+
+  <header class="c-tarjeta-fisica__cabecera">
+    <span class="c-tarjeta-fisica__banco">Banco Mislata</span>
+    <span class="c-tarjeta-fisica__estado" [class]="claseEstado()">
+      {{ estadoEtiqueta() }}
+    </span>
+  </header>
+
+  <div class="c-tarjeta-fisica__medio" aria-hidden="true">
+    <span class="c-tarjeta-fisica__chip"></span>
+    <mat-icon class="c-tarjeta-fisica__contactless">contactless</mat-icon>
+  </div>
+
+  <p class="c-tarjeta-fisica__numero">{{ numeroEnGrupos() }}</p>
+
+  <footer class="c-tarjeta-fisica__pie">
+    <div class="c-tarjeta-fisica__dato">
+      <span class="c-tarjeta-fisica__etiqueta">Titular</span>
+      <span class="c-tarjeta-fisica__valor">{{ tarjeta().titular ?? '—' }}</span>
+    </div>
+
+    <div class="c-tarjeta-fisica__dato">
+      <span class="c-tarjeta-fisica__etiqueta">Caduca</span>
+      <span class="c-tarjeta-fisica__valor">{{ tarjeta().caducidad ?? '--/--' }}</span>
+    </div>
+
+    <span class="c-tarjeta-fisica__marca" aria-hidden="true">VISA</span>
+  </footer>
+</article>

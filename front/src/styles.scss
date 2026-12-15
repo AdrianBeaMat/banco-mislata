@@ -1,0 +1,35 @@
+@use '@angular/material' as mat;
+@use './styles/s01_utilities/variables' as v;
+@use './styles/s02_vendor/material/sistema' as sistema;
+@use './styles/s03_base/system-tokens';
+@use './styles/s03_base/semantic-tokens';
+@use './styles/s03_base/reset';
+@use './styles/s04_components/c-baldosa';
+@use './styles/s05_layouts/l-flex';
+@use './styles/s05_layouts/l-rejilla';
+@use './styles/s05_layouts/l-centrado';
+@use './styles/s06_global/g-caja';
+@use './styles/s06_global/g-color';
+@use './styles/s06_global/g-espaciado';
+@use './styles/s06_global/g-tipografia';
+@use './styles/s06_global/g-enlace';
+
+html {
+  // La paleta de Material no se ve: sistema.aplicar-sistema() reescribe
+  // sus colores con los tokens --mlt-sys-*.
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (
+      plain-family: v.$font-family,
+      brand-family: v.$font-family,
+    ),
+    density: 0,
+  ));
+
+  @include sistema.aplicar-sistema();
+
+  color-scheme: light;
+}

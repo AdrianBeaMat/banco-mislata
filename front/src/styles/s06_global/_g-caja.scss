@@ -1,0 +1,21 @@
+// =============================================================
+// g-caja
+// =============================================================
+
+.g-caja {
+  padding: var(--mlt-sys-spacing-24);
+}
+
+.g-caja--superficie {
+  border: var(--mlt-sys-border-width-1) solid var(--mlt-sys-color-contorno-variante);
+  border-radius: var(--mlt-sys-radius-16);
+  background: var(--mlt-sys-color-superficie);
+}
+
+.g-caja--sombra {
+  box-shadow: var(--mlt-sys-shadow-sm);
+}
+
+.g-caja--sin-relleno {
+  padding: 0;
+}

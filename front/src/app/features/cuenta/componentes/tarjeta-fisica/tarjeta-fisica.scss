@@ -1,0 +1,187 @@
+.c-tarjeta-fisica-host {
+  display: block;
+  width: 100%;
+}
+
+.c-tarjeta-fisica {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1.586;
+  margin-inline: auto;
+  padding: var(--mlt-sys-spacing-20);
+  border-radius: var(--mlt-sys-radius-20);
+  overflow: hidden;
+  color: var(--mlt-sys-color-sobre-principal);
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.16), transparent 32%),
+    linear-gradient(
+      135deg,
+      var(--mlt-sys-palette-principal-600),
+      var(--mlt-sys-palette-morados-700)
+    );
+  box-shadow: var(--mlt-sys-shadow-lg);
+  transition:
+    transform var(--mlt-sys-duration-200) var(--mlt-sys-easing-ease-out),
+    box-shadow var(--mlt-sys-duration-200) var(--mlt-sys-easing-ease-out);
+}
+
+.c-tarjeta-fisica-host:hover .c-tarjeta-fisica {
+  transform: translateY(-4px);
+  box-shadow: var(--mlt-sys-shadow-lg), 0 16px 32px rgba(1, 17, 25, 0.24);
+}
+
+.c-tarjeta-fisica--no-activa {
+  filter: saturate(0.55);
+}
+
+.c-tarjeta-fisica__brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 42%);
+}
+
+.c-tarjeta-fisica__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mlt-sys-spacing-12);
+}
+
+.c-tarjeta-fisica__banco {
+  font-size: var(--mlt-sys-font-size-14);
+  font-weight: var(--mlt-sys-font-weight-600);
+  letter-spacing: var(--mlt-sys-letter-spacing-1);
+  text-transform: uppercase;
+}
+
+.c-tarjeta-fisica__estado {
+  padding: 2px var(--mlt-sys-spacing-8);
+  border: var(--mlt-sys-border-width-1) solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--mlt-sys-radius-32);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: var(--mlt-sys-font-size-10);
+  font-weight: var(--mlt-sys-font-weight-600);
+  letter-spacing: var(--mlt-sys-letter-spacing-0-5);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.c-tarjeta-fisica__estado--bloqueada {
+  border-color: var(--mlt-sys-palette-alternativo-400);
+  background: rgba(245, 159, 10, 0.35);
+}
+
+.c-tarjeta-fisica__estado--cancelada {
+  border-color: var(--mlt-sys-palette-peligroso-400);
+  background: rgba(228, 83, 88, 0.4);
+}
+
+.c-tarjeta-fisica__medio {
+  display: flex;
+  align-items: center;
+  gap: var(--mlt-sys-spacing-12);
+}
+
+.c-tarjeta-fisica__chip {
+  width: var(--mlt-sys-size-48);
+  height: var(--mlt-sys-spacing-32);
+  border-radius: var(--mlt-sys-radius-8);
+  background:
+    linear-gradient(
+      180deg,
+      transparent 45%,
+      rgba(0, 0, 0, 0.18) 45%,
+      rgba(0, 0, 0, 0.18) 55%,
+      transparent 55%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 46%,
+      rgba(0, 0, 0, 0.18) 46%,
+      rgba(0, 0, 0, 0.18) 54%,
+      transparent 54%
+    ),
+    linear-gradient(135deg, #f7bd40, #f59f0a);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.c-tarjeta-fisica__contactless {
+  color: rgba(255, 255, 255, 0.85);
+  transform: rotate(90deg);
+}
+
+.c-tarjeta-fisica__numero {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--mlt-sys-font-size-18);
+  font-weight: var(--mlt-sys-font-weight-600);
+  letter-spacing: var(--mlt-sys-letter-spacing-2);
+  line-height: var(--mlt-sys-line-height-1-25);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-tarjeta-fisica__pie {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mlt-sys-spacing-24);
+}
+
+.c-tarjeta-fisica__dato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mlt-sys-spacing-4);
+  min-width: 0;
+}
+
+.c-tarjeta-fisica__etiqueta {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--mlt-sys-font-size-10);
+  letter-spacing: var(--mlt-sys-letter-spacing-0-5);
+  text-transform: uppercase;
+}
+
+.c-tarjeta-fisica__valor {
+  overflow: hidden;
+  font-size: var(--mlt-sys-font-size-14);
+  font-weight: var(--mlt-sys-font-weight-600);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.c-tarjeta-fisica__marca {
+  margin-left: auto;
+  font-size: var(--mlt-sys-font-size-20);
+  font-style: italic;
+  font-weight: var(--mlt-sys-font-weight-800);
+  letter-spacing: var(--mlt-sys-letter-spacing-1);
+}
+
+@media (max-width: 599px) {
+  .c-tarjeta-fisica {
+    padding: var(--mlt-sys-spacing-16);
+  }
+
+  .c-tarjeta-fisica__numero {
+    font-size: var(--mlt-sys-font-size-16);
+    letter-spacing: var(--mlt-sys-letter-spacing-1);
+  }
+
+  .c-tarjeta-fisica__pie {
+    gap: var(--mlt-sys-spacing-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-tarjeta-fisica,
+  .c-tarjeta-fisica-host:hover .c-tarjeta-fisica {
+    transform: none;
+    transition: none;
+  }
+}

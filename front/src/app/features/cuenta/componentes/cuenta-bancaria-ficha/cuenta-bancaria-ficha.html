@@ -1,0 +1,29 @@
+<article class="c-cuenta-ficha">
+  <header class="c-cuenta-ficha__cabecera">
+    <div class="c-cuenta-ficha__identidad">
+      <h3 class="c-cuenta-ficha__alias">{{ cuenta().alias }}</h3>
+      <p class="c-cuenta-ficha__iban">{{ cuenta().iban }}</p>
+    </div>
+
+    <span
+      class="c-cuenta-ficha__estado"
+      [class.c-cuenta-ficha__estado--cerrada]="cuenta().cerrada"
+    >
+      {{ cuenta().cerrada ? 'Cerrada' : 'Abierta' }}
+    </span>
+  </header>
+
+  <div class="c-cuenta-ficha__saldo">
+    <span class="c-cuenta-ficha__etiqueta">Saldo</span>
+    <span class="c-cuenta-ficha__importe">{{ cuenta().saldo | currency: 'EUR' }}</span>
+  </div>
+
+  <footer class="c-cuenta-ficha__pie">
+    <span class="c-cuenta-ficha__tarjetas">{{ etiquetaTarjetas() }}</span>
+
+    <span class="c-cuenta-ficha__ver">
+      Ver cuenta
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </span>
+  </footer>
+</article>

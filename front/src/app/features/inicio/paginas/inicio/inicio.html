@@ -1,0 +1,89 @@
+<mlt-pagina
+  titulo="Inicio"
+  descripcion="Resumen de tus cuentas y tarjetas"
+  icono="home"
+>
+  <mlt-cargando
+    [cargando]="cuentasRecurso.isLoading()"
+    [error]="mensajes()"
+  >
+    @if (cuentas(); as cuentasDatos) {
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <div class="l-rejilla l-rejilla--3">
+            <mlt-campo-lectura
+              etiqueta="Saldo total"
+              [valor]="totalSaldo()"
+              [moneda]="true"
+            />
+
+            <mlt-campo-lectura
+              etiqueta="Cuentas"
+              [valor]="cuentasDatos.length"
+              tamano="pequeno"
+            />
+
+            <mlt-campo-lectura
+              etiqueta="Tarjetas"
+              [valor]="tarjetas().length"
+              tamano="pequeno"
+            />
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <section class="l-flex l-flex--columna">
+      <h2 class="g-texto-grande g-negrita">Tus cuentas</h2>
+
+      @if (cuentas(); as cuentasDatos) {
+        @if (cuentasDatos.length) {
+          <div class="l-rejilla l-rejilla--auto">
+            @for (cuenta of cuentasDatos; track cuenta.id) {
+              <a
+                class="g-enlace-limpio"
+                [routerLink]="['/cuentas', cuenta.id]"
+                [attr.aria-label]="'Ver la cuenta ' + cuenta.alias"
+              >
+                <mlt-cuenta-bancaria-ficha [cuenta]="cuenta" />
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="g-texto-suave">No hay cuentas asociadas a este cliente.</p>
+        }
+      }
+    </section>
+
+    <section class="l-flex l-flex--columna">
+      <h2 class="g-texto-grande g-negrita">Tus tarjetas</h2>
+
+      @if (tarjetas().length) {
+        <div class="l-rejilla l-rejilla--auto">
+          @for (elemento of tarjetas(); track elemento.tarjeta.id) {
+            <a
+              class="g-enlace-limpio l-flex l-flex--columna"
+              [routerLink]="['/cuentas', elemento.cuenta.id]"
+              [attr.aria-label]="'Ver la cuenta de la tarjeta ' + elemento.tarjeta.numero"
+            >
+              <mlt-tarjeta-fisica [tarjeta]="elemento.tarjeta" />
+
+              <span class="g-texto-pequeno g-texto-suave">
+                {{ elemento.cuenta.alias }}
+              </span>
+            </a>
+          }
+        </div>
+      } @else {
+        <p class="g-texto-suave">No hay tarjetas asociadas a este cliente.</p>
+      }
+    </section>
+
+    <div class="l-flex l-flex--fin">
+      <button boton type="button" funcion="alternativa" (click)="cuentasRecurso.reload()">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+  </mlt-cargando>
+</mlt-pagina>

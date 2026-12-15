@@ -1,0 +1,65 @@
+<mat-sidenav-container class="l-marco">
+  <mat-sidenav
+    #menu
+    class="l-marco__menu"
+    [mode]="esMovil() ? 'over' : 'side'"
+    [opened]="!esMovil()"
+  >
+    <div class="l-marco__marca">
+      <span class="c-baldosa" aria-hidden="true">
+        <mat-icon>account_balance</mat-icon>
+      </span>
+      <span class="l-marco__nombre">Banco Mislata</span>
+    </div>
+
+    <mat-nav-list>
+      <a
+        mat-list-item
+        routerLink="/inicio"
+        routerLinkActive="l-marco__activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="esMovil() && menu.close()"
+      >
+        <mat-icon matListItemIcon>home</mat-icon>
+        <span matListItemTitle>Inicio</span>
+      </a>
+
+      <a
+        mat-list-item
+        routerLink="/cuentas"
+        routerLinkActive="l-marco__activo"
+        (click)="esMovil() && menu.close()"
+      >
+        <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
+        <span matListItemTitle>Cuentas</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="l-marco__cabecera">
+      @if (esMovil()) {
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Abrir el menú"
+          (click)="menu.toggle()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+
+      <span class="l-marco__titulo">Banco Mislata</span>
+      <span class="l-marco__espacio"></span>
+
+      <span class="l-marco__usuario">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        Cliente
+      </span>
+    </mat-toolbar>
+
+    <main class="l-marco__contenido">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,132 @@
+@use 'sass:list';
+@use 'sass:math';
+@use 'sass:string';
+@use '../s01_utilities/variables' as v;
+
+// =============================================================
+// Tokens del sistema
+// Genera los --mlt-sys-* de escalas y paletas desde _variables.scss.
+// =============================================================
+
+// -------------------------------------------------------------
+// Paletas crudas
+// -------------------------------------------------------------
+
+$paletas: (
+  'principal':   v.$colores-principal,
+  'alternativo': v.$colores-alternativo,
+  'peligroso':   v.$colores-peligroso,
+  'verde':       v.$colores-verde,
+  'morados':     v.$colores-morados,
+  'gris':        v.$colores-gris,
+  'blanco':      v.$colores-blanco,
+);
+
+// -------------------------------------------------------------
+// Nombres de token
+// 16px -> 16 · 1.5 -> 1-5 · 0.25px -> 0-25
+// -------------------------------------------------------------
+
+@function sin-punto($texto) {
+  $partes: string.split($texto, '.');
+  @if list.length($partes) == 1 {
+    @return $texto;
+  }
+  @return '#{list.nth($partes, 1)}-#{list.nth($partes, 2)}';
+}
+
+@function nombre-token($valor) {
+  $unidad: math.unit($valor);
+  $numero: $valor;
+
+  @if $unidad == 'px' {
+    $numero: math.div($valor, 1px);
+  } @else if $unidad == 'ms' {
+    $numero: math.div($valor, 1ms);
+  }
+
+  @return sin-punto('#{$numero}');
+}
+
+// -------------------------------------------------------------
+// Tokens
+// -------------------------------------------------------------
+
+:root {
+  // Paletas crudas
+  @each $nombre, $pasos in $paletas {
+    @for $i from 1 through list.length($pasos) {
+      --mlt-sys-palette-#{$nombre}-#{$i * 100}: #{list.nth($pasos, $i)};
+    }
+  }
+
+  // Espaciado
+  @each $valor in v.$espaciados {
+    --mlt-sys-spacing-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Tamaños de texto
+  @each $valor in v.$font-sizes {
+    --mlt-sys-font-size-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Tamaños
+  @each $valor in v.$sizes {
+    --mlt-sys-size-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Radios
+  @each $valor in v.$border-radii {
+    --mlt-sys-radius-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Bordes
+  @each $valor in v.$border-widths {
+    --mlt-sys-border-width-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Alturas de línea
+  @each $valor in v.$line-heights {
+    --mlt-sys-line-height-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Pesos de fuente
+  @each $valor in v.$font-weights {
+    --mlt-sys-font-weight-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Espaciado entre letras
+  @each $valor in v.$letter-spacings {
+    --mlt-sys-letter-spacing-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Opacidades
+  @each $valor in v.$opacities {
+    --mlt-sys-opacity-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Duraciones
+  @each $valor in v.$durations {
+    --mlt-sys-duration-#{nombre-token($valor)}: #{$valor};
+  }
+
+  // Easing
+  @each $valor in v.$easings {
+    --mlt-sys-easing-#{$valor}: #{$valor};
+  }
+
+  // Z-index
+  @each $valor in v.$z-indexes {
+    --mlt-sys-z-#{$valor}: #{$valor};
+  }
+
+  // Familia tipográfica
+  --mlt-sys-font-family: #{v.$font-family};
+
+  // Sombras
+  @each $nombre, $valor in v.$sombras {
+    --mlt-sys-shadow-#{$nombre}: #{$valor};
+  }
+
+  // Los breakpoints no generan tokens: las media queries no aceptan var().
+}

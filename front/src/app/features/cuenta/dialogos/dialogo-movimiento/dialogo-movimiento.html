@@ -1,0 +1,88 @@
+<h2 mat-dialog-title>Detalle del movimiento</h2>
+
+<mat-dialog-content class="c-movimiento-detalle">
+  <div class="c-movimiento-detalle__cabecera">
+    <span
+      class="c-movimiento-detalle__importe"
+      [class.c-movimiento-detalle__importe--ingreso]="esIngreso"
+      [class.c-movimiento-detalle__importe--gasto]="!esIngreso"
+    >
+      {{ movimiento.importe | currency: 'EUR' }}
+    </span>
+
+    <span
+      class="c-movimiento-detalle__tipo"
+      [class.c-movimiento-detalle__tipo--ingreso]="esIngreso"
+      [class.c-movimiento-detalle__tipo--gasto]="!esIngreso"
+    >
+      {{ tipo }}
+    </span>
+  </div>
+
+  <div class="l-rejilla l-rejilla--2">
+    <mlt-campo-lectura
+      etiqueta="Concepto"
+      [valor]="movimiento.concepto"
+      tamano="pequeno"
+    />
+
+    <mlt-campo-lectura
+      etiqueta="Fecha"
+      [valor]="movimiento.fecha | date: 'dd/MM/yyyy HH:mm'"
+      tamano="pequeno"
+    />
+
+    <mlt-campo-lectura etiqueta="Tipo" [valor]="tipo" tamano="pequeno" />
+
+    <mlt-campo-lectura
+      etiqueta="Saldo resultante"
+      [valor]="movimiento.saldoResultante"
+      [moneda]="true"
+      tamano="pequeno"
+    />
+
+    @if (tarjeta) {
+      <mlt-campo-lectura
+        etiqueta="Tarjeta"
+        [valor]="tarjeta.numero"
+        tamano="pequeno"
+      />
+    }
+
+    @if (movimiento.comercio) {
+      <mlt-campo-lectura
+        etiqueta="Comercio"
+        [valor]="movimiento.comercio"
+        tamano="pequeno"
+      />
+    }
+
+    @if (movimiento.referencia) {
+      <mlt-campo-lectura
+        etiqueta="Referencia"
+        [valor]="movimiento.referencia"
+        tamano="pequeno"
+      />
+    }
+
+    @if (movimiento.destinatario) {
+      <mlt-campo-lectura
+        etiqueta="Destinatario"
+        [valor]="movimiento.destinatario"
+        tamano="pequeno"
+      />
+    }
+
+    @if (movimiento.ibanDestino) {
+      <mlt-campo-lectura
+        etiqueta="IBAN destino"
+        [valor]="movimiento.ibanDestino"
+        tamano="pequeno"
+      />
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

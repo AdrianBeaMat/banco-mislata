@@ -1,0 +1,14 @@
+<div class="c-campo-lectura">
+  <span class="c-campo-lectura__etiqueta">{{ etiqueta() }}</span>
+
+  <span
+    class="c-campo-lectura__valor"
+    [class.c-campo-lectura__valor--pequeno]="tamano() === 'pequeno'"
+  >
+    @if (moneda()) {
+      {{ valor() | currency: 'EUR' }}
+    } @else {
+      {{ valor() }}
+    }
+  </span>
+</div>

@@ -1,0 +1,13 @@
+// =============================================================
+// l-centrado
+// =============================================================
+
+.l-centrado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.l-centrado--pantalla {
+  min-height: 100dvh;
+}

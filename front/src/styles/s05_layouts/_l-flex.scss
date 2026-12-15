@@ -1,0 +1,30 @@
+// =============================================================
+// l-flex
+// =============================================================
+
+.l-flex {
+  display: flex;
+  align-items: center;
+  gap: var(--mlt-sys-spacing-12);
+}
+
+.l-flex--columna {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.l-flex--fin {
+  justify-content: flex-end;
+}
+
+.l-flex--separado {
+  justify-content: space-between;
+}
+
+.l-flex--envolver {
+  flex-wrap: wrap;
+}
+
+.l-flex--1 {
+  flex: 1;
+}

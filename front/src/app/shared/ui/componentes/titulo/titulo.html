@@ -1,0 +1,13 @@
+<header class="c-titulo">
+  <span class="c-baldosa" aria-hidden="true">
+    <mat-icon>{{ icono() }}</mat-icon>
+  </span>
+
+  <div class="c-titulo__texto">
+    <h1 class="c-titulo__titulo">{{ titulo() }}</h1>
+
+    @if (descripcion()) {
+      <p class="c-titulo__descripcion">{{ descripcion() }}</p>
+    }
+  </div>
+</header>

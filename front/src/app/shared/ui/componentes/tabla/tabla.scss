@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.c-tabla {
+  width: 100%;
+  background: transparent;
+}
+
+.c-tabla__cabecera--importe,
+.c-tabla__celda--importe {
+  text-align: right;
+}
+
+.c-tabla__importe {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--mlt-sys-font-weight-600);
+  white-space: nowrap;
+}
+
+.c-tabla__importe--positivo {
+  color: var(--mlt-sys-color-exito);
+}
+
+.c-tabla__importe--negativo {
+  color: var(--mlt-sys-color-peligro);
+}
+
+.c-tabla .c-tabla__fila--seleccionable {
+  cursor: pointer;
+}
+
+.c-tabla .c-tabla__fila--seleccionable:hover {
+  background: var(--mlt-sys-color-contenedor-principal);
+}
+
+.c-tabla .c-tabla__fila--seleccionable:focus-visible {
+  outline: var(--mlt-sys-border-width-2) solid var(--mlt-sys-color-principal);
+  outline-offset: calc(var(--mlt-sys-border-width-2) * -1);
+}

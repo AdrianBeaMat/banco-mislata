@@ -1,0 +1,55 @@
+// ViewEncapsulation.None: estas clases son CSS global, como las de Material.
+
+.c-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mlt-sys-spacing-8);
+  min-height: var(--mlt-sys-size-48);
+  padding: 0 var(--mlt-sys-spacing-20);
+  border: var(--mlt-sys-border-width-1) solid transparent;
+  border-radius: var(--mlt-sys-radius-12);
+  font-family: var(--mlt-sys-font-family);
+  font-size: var(--mlt-sys-font-size-14);
+  font-weight: var(--mlt-sys-font-weight-600);
+  line-height: var(--mlt-sys-line-height-1);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--mlt-sys-duration-150) var(--mlt-sys-easing-ease),
+    border-color var(--mlt-sys-duration-150) var(--mlt-sys-easing-ease),
+    color var(--mlt-sys-duration-150) var(--mlt-sys-easing-ease);
+}
+
+.c-boton--funcion-normal {
+  background: var(--mlt-sys-color-principal);
+  color: var(--mlt-sys-color-sobre-principal);
+}
+
+.c-boton--funcion-normal:hover {
+  background: var(--mlt-sys-palette-principal-600);
+}
+
+.c-boton--funcion-alternativa {
+  border-color: var(--mlt-sys-color-contorno);
+  background: transparent;
+  color: var(--mlt-sys-color-principal);
+}
+
+.c-boton--funcion-alternativa:hover {
+  background: var(--mlt-sys-color-contenedor-principal);
+}
+
+.c-boton--funcion-peligrosa {
+  background: var(--mlt-sys-color-peligro);
+  color: var(--mlt-sys-color-sobre-peligro);
+}
+
+.c-boton--funcion-peligrosa:hover {
+  background: var(--mlt-sys-palette-peligroso-600);
+}
+
+.c-boton:focus-visible {
+  outline: var(--mlt-sys-border-width-2) solid var(--mlt-sys-color-principal);
+  outline-offset: var(--mlt-sys-border-width-2);
+}

@@ -1,0 +1,11 @@
+@if (mensajes().length) {
+  <div class="c-mensajes" role="alert">
+    <mat-icon class="c-mensajes__icono" aria-hidden="true">error</mat-icon>
+
+    <ul class="c-mensajes__lista">
+      @for (mensaje of mensajes(); track mensaje) {
+        <li>{{ mensaje }}</li>
+      }
+    </ul>
+  </div>
+}

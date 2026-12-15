@@ -1,0 +1,83 @@
+@use 'sass:list';
+@use '../s01_utilities/variables' as v;
+
+// =============================================================
+// Tokens semánticos de color
+// Genera los --mlt-sys-color-* a partir del mapa de roles.
+// =============================================================
+
+// -------------------------------------------------------------
+// Colores semánticos
+// Índices de paleta: 1 = 100 · 5 = 500 · 9 = 900
+// -------------------------------------------------------------
+
+$colores-sistema: (
+  // Marca: azul → ámbar → rojo
+  'principal':                   list.nth(v.$colores-principal, 5),
+  'sobre-principal':             list.nth(v.$colores-blanco, 1),
+  'contenedor-principal':        list.nth(v.$colores-principal, 1),
+  'sobre-contenedor-principal':  list.nth(v.$colores-principal, 9),
+
+  'secundario':                  list.nth(v.$colores-alternativo, 5),
+  'sobre-secundario':            list.nth(v.$colores-alternativo, 9),
+  'contenedor-secundario':       list.nth(v.$colores-alternativo, 1),
+  'sobre-contenedor-secundario': list.nth(v.$colores-alternativo, 9),
+
+  'terciario':                   list.nth(v.$colores-peligroso, 5),
+  'sobre-terciario':             list.nth(v.$colores-blanco, 1),
+  'contenedor-terciario':        list.nth(v.$colores-peligroso, 1),
+  'sobre-contenedor-terciario':  list.nth(v.$colores-peligroso, 9),
+
+  // Acento
+  'acento':                      list.nth(v.$colores-morados, 7),
+  'sobre-acento':                list.nth(v.$colores-morados, 1),
+  'contenedor-acento':           list.nth(v.$colores-morados, 2),
+  'sobre-contenedor-acento':     list.nth(v.$colores-morados, 9),
+
+  // Estados
+  'peligro':                     list.nth(v.$colores-peligroso, 5),
+  'sobre-peligro':               list.nth(v.$colores-blanco, 1),
+  'contenedor-peligro':          list.nth(v.$colores-peligroso, 1),
+  'sobre-contenedor-peligro':    list.nth(v.$colores-peligroso, 9),
+
+  'exito':                       list.nth(v.$colores-verde, 7),
+  'sobre-exito':                 list.nth(v.$colores-blanco, 1),
+  'contenedor-exito':            list.nth(v.$colores-verde, 1),
+  'sobre-contenedor-exito':      list.nth(v.$colores-verde, 9),
+
+  'aviso':                       list.nth(v.$colores-alternativo, 5),
+  'sobre-aviso':                 list.nth(v.$colores-alternativo, 9),
+  'contenedor-aviso':            list.nth(v.$colores-alternativo, 1),
+  'sobre-contenedor-aviso':      list.nth(v.$colores-alternativo, 9),
+
+  // Superficies
+  'fondo':                       list.nth(v.$colores-blanco, 9),
+  'sobre-fondo':                 list.nth(v.$colores-gris, 9),
+  'superficie':                  list.nth(v.$colores-blanco, 1),
+  'sobre-superficie':            list.nth(v.$colores-gris, 9),
+  'superficie-variante':         list.nth(v.$colores-gris, 2),
+  'sobre-superficie-variante':   list.nth(v.$colores-gris, 8),
+  'contorno':                    list.nth(v.$colores-gris, 6),
+  'contorno-variante':           list.nth(v.$colores-gris, 3),
+  'inverso-fondo':               list.nth(v.$colores-gris, 9),
+  'inverso-sobre-fondo':         list.nth(v.$colores-blanco, 1),
+  'inverso-principal':           list.nth(v.$colores-principal, 3),
+  'velo':                        rgba(list.nth(v.$colores-gris, 9), 0.48),
+
+  // Texto
+  'texto':                       list.nth(v.$colores-gris, 9),
+  'texto-suave':                 list.nth(v.$colores-gris, 6),
+  'texto-deshabilitado':         list.nth(v.$colores-gris, 5),
+  'enlace':                      list.nth(v.$colores-principal, 5),
+  'sobre-enlace':                list.nth(v.$colores-blanco, 1),
+);
+
+// -------------------------------------------------------------
+// Tokens
+// -------------------------------------------------------------
+
+:root {
+  @each $nombre, $valor in $colores-sistema {
+    --mlt-sys-color-#{$nombre}: #{$valor};
+  }
+}

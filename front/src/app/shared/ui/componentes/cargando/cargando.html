@@ -1,0 +1,11 @@
+@if (cargando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando" />
+}
+
+@if (error().length) {
+  <mlt-mensajes [mensajes]="error()" />
+}
+
+@if (!cargando() && !error().length) {
+  <ng-content />
+}

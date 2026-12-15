@@ -1,0 +1,10 @@
+spring:
+  # PROVISIONAL: el back todavía guarda los datos en memoria y no usa
+  # base de datos. Cuando se configure MariaDB con JPA y Flyway, este
+  # perfil se elimina y se arranca con el perfil por defecto.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceInitializationAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
