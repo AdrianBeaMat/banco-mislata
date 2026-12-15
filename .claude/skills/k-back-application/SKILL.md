@@ -13,9 +13,9 @@ Su objetivo es conseguir una arquitectura limpia, organizada, mantenible y consi
 
 La capa `application` actúa como intermediaria entre la capa `controller` y la capa `domain`:
 
-- Recibe las peticiones de `controller` mediante DTO propios de esa frontera.
+- Recibe las peticiones de `controller` mediante los DTO del caso de uso.
 - Orquesta la ejecución de los casos de uso.
-- Transforma los datos entre las representaciones de `controller` y de `domain`.
+- Transforma los datos entre los DTO del caso de uso y los modelos de `domain`.
 - Invoca los servicios de `domain` utilizando sus modelos.
 - Devuelve a `controller` únicamente DTO, nunca modelos del dominio.
 
@@ -45,14 +45,9 @@ modules/
         │   │   ├── impl/
         │   │   │   └── <Accion><Entidad>UseCaseImpl
         │   │   ├── dto/
-        │   │   │   ├── controllerDTO/
-        │   │   │   │   ├── request/
-        │   │   │   │   └── response/
-        │   │   │   └── domainDTO/
-        │   │   │       ├── request/
-        │   │   │       └── response/
+        │   │   │   ├── request/
+        │   │   │   └── response/
         │   │   └── mapper/
-        │   │       ├── <Entidad>ControllerMapper
         │   │       └── <Entidad>DomainMapper
         │   └── module-implementation/
         │       └── <NombreModulo>ApiImpl
@@ -104,11 +99,10 @@ Reglas:
 - Cada caso de uso debe implementar la interfaz global `UseCase<IN, OUT>`.
 - Cada clase debe corresponder a una operación funcional concreta.
 - El nombre debe ser descriptivo e incluir la acción y la entidad sobre la que se actúa, con el sufijo `UseCaseImpl`.
-- Debe recibir el DTO de entrada de `controller` y devolver el DTO de salida de `controller`.
-- Debe transformar el DTO de entrada de `controller` en el DTO de entrada de `domain` mediante los mappers.
-- Debe transformar el DTO de entrada de `domain` en el modelo que espera el servicio de `domain` mediante los mappers.
+- Debe recibir el DTO de entrada del caso de uso y devolver el DTO de salida del caso de uso.
+- Debe preparar los modelos o valores que espera el servicio de `domain`, mediante el mapper si hace falta.
 - Debe invocar los servicios de `domain` a través de sus interfaces.
-- Debe transformar los modelos devueltos por `domain` en DTO de salida de `domain` y, posteriormente, en DTO de salida de `controller`.
+- Debe transformar los modelos devueltos por `domain` en el DTO de salida del caso de uso mediante el mapper.
 - Debe lanzar o propagar las excepciones definidas por `domain` cuando corresponda.
 - No debe contener reglas de negocio. Solo orquesta y transforma.
 - No debe acceder directamente a `persistence` ni a la base de datos.
@@ -119,18 +113,18 @@ Reglas:
 Ejemplo conceptual:
 
 ```text
-CrearPedidoUseCaseImpl implements UseCase<CrearPedidoControllerRequest, CrearPedidoControllerResponse>
+CrearPedidoUseCaseImpl implements UseCase<CrearPedidoRequest, CrearPedidoResponse>
 ```
 
-### 3.3. usecase/dto/controller/
+### 3.3. usecase/dto/
 
-Contiene los DTO que definen el contrato entre la capa `application` y la capa `controller`.
+Contiene el contrato de entrada y salida de los casos de uso. Es un único conjunto de DTO, no uno por capa: `controller`, `module-implementation` y el propio caso de uso usan los mismos tipos, y `domain` no los usa nunca porque trabaja con sus modelos.
 
 Se divide en:
 
 #### request/
 
-Contiene los DTO que recibe un caso de uso desde `controller`.
+Contiene los DTO que recibe un caso de uso.
 
 Reglas:
 
@@ -139,61 +133,36 @@ Reglas:
 - No debe contener anotaciones ni detalles propios del protocolo HTTP.
 - No debe contener modelos de `domain`.
 - No debe contener lógica de negocio.
+- Su nombre describe la operación, no la capa: `<Accion><Entidad>Request`.
 
 #### response/
 
-Contiene los DTO que un caso de uso devuelve a `controller`.
+Contiene los DTO que un caso de uso devuelve.
 
 Reglas:
 
-- Cada DTO debe representar la información que se devuelve a `controller`.
+- Cada DTO debe representar la información que devuelve el caso de uso.
 - Debe incluir únicamente los campos necesarios.
 - No debe exponer modelos de `domain`.
 - No debe incluir información interna que no deba salir de la capa.
 - No debe contener lógica de negocio.
+- Su nombre describe la operación, no la capa: `<Accion><Entidad>Response`.
 
-La capa `controller` puede reutilizar estos DTO como contrato HTTP o mantener DTO HTTP propios y convertirlos mediante sus mappers. En ningún caso debe pasar modelos de `domain` a un caso de uso.
+Reglas del contrato:
 
-### 3.4. usecase/dto/domain/
+- No se crean subcarpetas `controller/`, `domain/`, `controllerDTO/` ni `domainDTO/`: con un único DTO no hay fronteras internas que separar.
+- No existen DTO "de dominio": el dominio usa modelos. Si el modelo y el DTO no coinciden, la conversión la hace el mapper de `usecase/mapper/`.
+- La capa `controller` puede reutilizar estos DTO como contrato HTTP o mantener DTO HTTP propios en `controller/dto/` y convertirlos mediante sus mappers. En ningún caso debe pasar modelos de `domain` a un caso de uso.
 
-Contiene los DTO que definen el contrato entre la capa `application` y la capa `domain`.
-
-Se divide en:
-
-#### request/
-
-Contiene los DTO que la capa `application` utiliza para preparar la información que enviará a `domain`.
-
-Reglas:
-
-- Debe representar los datos que necesita el dominio para ejecutar la operación.
-- Debe ser independiente de los DTO de `controller`.
-- No debe contener detalles HTTP ni de persistencia.
-- No debe contener lógica de negocio.
-
-#### response/
-
-Contiene los DTO que la capa `application` utiliza para recibir la información procedente de `domain`.
-
-Reglas:
-
-- Debe representar los datos devueltos por el dominio.
-- Debe ser independiente de los DTO de `controller`.
-- No debe contener detalles HTTP ni de persistencia.
-- No debe contener lógica de negocio.
-
-Los DTO de `domain` son DTO de transporte de la capa `application`. No sustituyen a los modelos de `domain`. El caso de uso los transforma en modelos antes de invocar los servicios del dominio y transforma los modelos devueltos en DTO de respuesta.
-
-### 3.5. usecase/mapper/
+### 3.4. usecase/mapper/
 
 Contiene los componentes encargados de transformar los datos entre las diferentes representaciones utilizadas por la capa `application`.
 
 Responsabilidades:
 
-- Transformar DTO de `controller` en DTO de `domain`.
-- Transformar DTO de `domain` en DTO de `controller`.
-- Transformar DTO de `domain` en modelos de `domain`.
-- Transformar modelos de `domain` en DTO de `domain`.
+- Transformar modelos de `domain` en DTO de respuesta del caso de uso.
+- Transformar DTO de petición del caso de uso en los modelos o valores que esperan los servicios de `domain`, cuando haga falta.
+- Transformar o componer contratos externos de otros módulos (`external/dto/`) con los DTO del caso de uso.
 - Centralizar las conversiones para evitar duplicar lógica de transformación.
 
 Reglas:
@@ -203,22 +172,18 @@ Reglas:
 - No deben invocar servicios de `domain`.
 - No deben acceder a la base de datos ni a servicios externos.
 - Deben encargarse exclusivamente de las transformaciones de datos.
-- Deben tener nombres descriptivos que indiquen el origen y el destino de la transformación.
-- Se recomienda separar la transformación de frontera (`ControllerMapper`) de la transformación de dominio (`DomainMapper`).
+- Deben tener nombres descriptivos que indiquen el origen y el destino de la transformación; cuando el origen o el destino es un modelo de dominio, el sufijo es `DomainMapper`.
+- No se crean mappers vacíos que solo copien un DTO en otro idéntico: si la transformación es directa, no existe mapper.
 
 Ejemplo conceptual:
 
 ```text
-<Entidad>ControllerMapper
-    DTO controller request  -> DTO domain request
-    DTO domain response     -> DTO controller response
-
 <Entidad>DomainMapper
-    DTO domain request      -> modelo de domain
-    modelo de domain        -> DTO domain response
+    DTO request del caso de uso -> modelo o valores de domain (si hace falta)
+    modelo de domain            -> DTO response del caso de uso
 ```
 
-### 3.6. module-implementation/
+### 3.5. module-implementation/
 
 Contiene la implementación de la interfaz de módulo definida en `external/`.
 
@@ -229,7 +194,7 @@ Reglas:
 - Debe contener una implementación de la interfaz de módulo por cada interfaz definida en `external/`.
 - El nombre de la implementación debe seguir la convención `<NombreModulo>ApiImpl`.
 - Debe delegar la ejecución en los casos de uso de `usecase/impl/`.
-- Debe transformar el contrato externo del módulo en DTO de `controller` de la capa `application` y viceversa.
+- Debe transformar el contrato externo del módulo en los DTO del caso de uso y viceversa.
 - No debe contener lógica de negocio.
 - No debe acceder directamente a `domain` ni a `persistence`. Toda operación debe pasar por un caso de uso.
 - No debe exponer modelos de `domain` ni DTO internos a otros módulos.
@@ -251,33 +216,22 @@ controller (DTO HTTP)
     |
     | mapper de controller
     v
-dto/controller/request
+dto/request  (contrato del caso de uso)
     |
     | UseCase.execute
     v
-mapper ControllerMapper
+servicio de domain (interfaz) con modelos o valores
     |
-    v
-dto/domain/request
-    |
-    | mapper DomainMapper
-    v
-modelo de domain
-    |
-    | servicio de domain (interfaz)
     v
 modelo de domain
     |
     | mapper DomainMapper
     v
-dto/domain/response
+dto/response (contrato del caso de uso)
     |
-    | mapper ControllerMapper
+    | mapper de controller
     v
-dto/controller/response
-    |
-    v
-controller
+controller (DTO HTTP)
     |
     v
 Respuesta externa
@@ -285,16 +239,15 @@ Respuesta externa
 
 Reglas del flujo:
 
-1. `controller` recibe la petición externa y construye el DTO de entrada de `controller`.
+1. `controller` recibe la petición externa y construye el DTO de entrada del caso de uso.
 2. El caso de uso recibe ese DTO a través de `UseCase.execute`.
-3. El caso de uso transforma el DTO de `controller` en DTO de `domain`.
-4. El caso de uso transforma el DTO de `domain` en el modelo que espera el servicio de `domain`.
-5. El caso de uso invoca el servicio de `domain` a través de su interfaz.
-6. El caso de uso transforma el modelo devuelto en DTO de `domain`.
-7. El caso de uso transforma el DTO de `domain` en DTO de salida de `controller`.
-8. `controller` construye la respuesta externa.
+3. El caso de uso prepara los modelos o valores que espera el servicio de `domain`, mediante el mapper si hace falta.
+4. El caso de uso invoca el servicio de `domain` a través de su interfaz.
+5. El caso de uso transforma los modelos devueltos en el DTO de respuesta mediante el mapper.
+6. El caso de uso devuelve el DTO de respuesta.
+7. `controller` construye la respuesta externa con su mapper HTTP.
 
-El caso de uso nunca debe saltarse una de las transformaciones para pasar un modelo de `domain` a `controller` ni un DTO de `controller` directamente a un servicio de `domain`.
+El caso de uso nunca debe pasar un modelo de `domain` a `controller` ni un DTO HTTP a un servicio de `domain`.
 
 ## 5. Flujo entre módulos
 
@@ -309,7 +262,7 @@ external/<NombreModulo>Api          (interfaz pública)
     v
 module-implementation/<NombreModulo>ApiImpl
     |
-    | transforma contrato externo <-> DTO de controller
+    | transforma contrato externo <-> DTO del caso de uso
     v
 caso de uso de application
     |
@@ -362,7 +315,7 @@ Cuando se invoque esta skill, el agente deberá:
 4. Verificar la interfaz de módulo existente en `external/`.
 5. Crear o ajustar `application/` sin modificar innecesariamente otras capas.
 6. Definir o reutilizar la interfaz global `UseCase<IN, OUT>`.
-7. Crear los DTO de `controller` y de `domain` necesarios antes de implementar los casos de uso.
+7. Crear los DTO del caso de uso (`request` y `response`) necesarios antes de implementar los casos de uso.
 8. Crear los mappers necesarios para las transformaciones.
 9. Implementar los casos de uso respetando las dependencias hacia `domain`.
 10. Implementar `module-implementation/` delegando siempre en casos de uso.
@@ -378,9 +331,9 @@ Al crear o revisar la capa `application`, verificar que:
 - [ ] `application/` se encuentra dentro de `internal/`, al mismo nivel que `controller`, `domain` y `persistence`.
 - [ ] Existe `usecase/interfaz/` con la interfaz global `UseCase<IN, OUT>`.
 - [ ] Todas las implementaciones de `usecase/impl/` implementan la interfaz global.
-- [ ] Existen `usecase/dto/controller/` y `usecase/dto/domain/` con sus DTO.
-- [ ] Los DTO de `controller` no contienen modelos de `domain`.
-- [ ] Los DTO de `domain` no contienen detalles HTTP ni de persistencia.
+- [ ] Existen `usecase/dto/request/` y `usecase/dto/response/` con sus DTO.
+- [ ] No existen subcarpetas `controller/`, `domain/`, `controllerDTO/` ni `domainDTO/` dentro de `usecase/dto/`.
+- [ ] Los DTO del caso de uso no contienen modelos de `domain` ni detalles HTTP ni de persistencia.
 - [ ] Existe `usecase/mapper/` y centraliza las transformaciones.
 - [ ] Los mappers no contienen lógica de negocio.
 - [ ] Los casos de uso no contienen lógica de negocio ni acceso directo a datos.
