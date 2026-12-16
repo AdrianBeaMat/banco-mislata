@@ -4,20 +4,18 @@ description: Módulos del back, sus fronteras y reglas de dependencia
 
 # Arquitectura del back
 
-Monolito modular en Spring Boot con dos piezas: `modules/`, donde vive el negocio, y `web/`, por
-donde entra todo. La visión global está en `../comun/arquitectura.md`, todavía sin escribir.
+Monolito modular en Spring Boot: todo vive en `modules/`, donde cada módulo guarda su negocio, su
+entrada HTTP y su API externa para los demás. La visión global está en `../comun/arquitectura.md`.
 
 ## Módulos
 
 | Módulo | Qué hace | Qué expone a los otros módulos |
 | --- | --- | --- |
 | `bank` | Bancos de la clase: el propio y los de la lista de otros bancos. | Un banco por `id` y por el código del IBAN de destino —o nada, si no está en la lista— y el código del banco propio. |
-| `client` | Clientes particulares y empresas, con sus datos, credenciales y API key. | Nada: solo lo usa `web`. |
-| `worker` | Empleados del banco, con sus datos y credenciales. | Nada: solo lo usa `web`. |
+| `client` | Clientes particulares y empresas, con sus datos, credenciales y API key. | Nada. |
+| `worker` | Empleados del banco, con sus datos y credenciales. | Nada. |
 | `ledger` | Cuentas, movimientos, retenciones y transferencias. | Disponible, gasto diario por tarjeta, alta de retención, retención a cargo y abono al comercio. |
-| `payments` | Tarjetas, comercios y terminales; cobros con tarjeta. | Nada: solo lo usa `web`. |
-
-`web` usa la API de todos; en la tabla solo está lo que se usan entre módulos.
+| `payments` | Tarjetas, comercios y terminales; cobros con tarjeta. | Tarjeta y terminal por `id`, para que `ledger` componga el detalle de la cuenta. |
 
 ## Dependencias entre módulos
 
@@ -26,9 +24,9 @@ donde entra todo. La visión global está en `../comun/arquitectura.md`, todaví
 - `ledger` → `bank`: decide si la transferencia es del propio banco o de otro.
 - `payments` → `bank`: el código del banco propio forma los cuatro primeros dígitos del FUC.
 - `payments` → `ledger`: disponible, gasto diario por tarjeta, alta de retención, retención a cargo y abono al comercio.
-- `ledger` no usa a `payments`: los ids de tarjeta y terminal los resuelve `web` al montar la pantalla.
+- `ledger` → `payments`: compone el detalle de la cuenta con la tarjeta y el terminal de su API externa.
 - `bank` es el único módulo del que dependen todos los demás.
-- `client`, `worker` y `payments` no los usa ningún módulo: solo `web`.
+- `client` y `worker` no los usa ningún módulo: entran solo por su propio `controller`.
 
 ## Fronteras entre módulos
 
@@ -49,7 +47,7 @@ modules/
     ├── external/          API pública y DTO públicos
     └── internal/
         ├── application/
-        ├── controller/    vacía: la entrada está en `web/`
+        ├── controller/    entrada HTTP del módulo
         ├── domain/
         └── persistence/
 ```
@@ -59,31 +57,9 @@ modules/
 - `application` orquesta casos de uso y transforma con mappers; no tiene lógica de negocio.
 - Nadie depende de `persistence`, salvo la configuración de Spring.
 - La API pública se implementa en `internal/application/module-implementation/` y delega en un caso de uso.
-- La carpeta `controller/` existe porque la exige `k-back-modules`, pero no lleva código: ninguna petición entra por un módulo.
+- `controller/` es la única entrada HTTP del módulo y sigue la estructura de `k-back-controller`.
 - Dentro de un módulo no se añaden capas ni carpetas fuera de estas.
-- El detalle de cada capa está en `k-back-modules`, `k-back-domain`, `k-back-application` y `k-back-persistence`.
-
-## Capa web
-
-No es un módulo de negocio: es la única puerta de entrada. Depende de todos los módulos y ningún
-módulo depende de ella. No tiene tablas ni entidades, y no guarda reglas de negocio: compone y
-comprueba permisos.
-
-```text
-web/
-├── clientarea/     endpoints de la banca online
-├── backoffice/     endpoints del panel
-├── api/            API de máquina: VISA y empresas
-├── messaging/      listeners de colas y publicador
-└── security/       login, JWT corto y permisos por zona
-```
-
-- `clientarea` y `backoffice` sirven las pantallas de la SPA. Montan lo que cruza módulos: piden el DTO a cada uno y componen la respuesta, como el detalle de la cuenta, que junta `ledger` y `payments`.
-- `api` atiende a VISA y a las empresas con la cabecera `X-API-Key`: autentica la clave contra `client`. VISA es una empresa sembrada, con su CIF en configuración, y sus rutas solo aceptan esa clave. En las rutas de empresa pasa el `clienteId` al módulo, que comprueba que la cuenta es suya.
-- `messaging` lee `banco.tarjeta.cargo.{banco}`, `banco.comercio.abono.{banco}` y `banco.transferencia.orden.{banco}`, y publica en `banco.transferencia.orden.{otroBanco}` y `comercio.transferencia.recibida.{CIF}`. Al avisar a una empresa resuelve su CIF con `client`.
-- `security` autentica, emite un JWT de vida corta y comprueba el rol de la zona: cliente en `clientarea`, trabajador en `backoffice`, ninguno en `api`.
-- La propiedad de una cuenta la comprueba `ledger`, que es quien la conoce; la de una tarjeta o un comercio, `web`, mirando que la cuenta esté entre las del cliente.
-- Cada zona HTTP sigue la estructura de `controller` de la skill: `controllers/`, `dto/`, `mappers/` y `excepciones/`.
+- El detalle de cada capa está en `k-back-modules`, `k-back-controller`, `k-back-domain`, `k-back-application` y `k-back-persistence`.
 
 ## Persistencia
 
@@ -98,12 +74,12 @@ las suyas y pide los datos ajenos por la API del dueño.
 
 ## Fuera del back
 
-- Front: una SPA que consume `web/clientarea` y `web/backoffice` y nunca accede a la base de datos; el contrato va en `../comun/api.md`, todavía sin escribir.
-- VISA, otros bancos y las empresas: entran por `web/api` y por las colas de `web/messaging`; el detalle de rutas y mensajes va en `integraciones.md`, todavía sin escribir.
+- Front: una SPA que consume los `controller` de los módulos y nunca accede a la base de datos; el contrato va en `../comun/api.md`.
+- VISA, otros bancos y las empresas: entran por los `controller` de los módulos y por las colas; el detalle de rutas y mensajes va en `integraciones.md`, todavía sin escribir.
 
 ## Pendiente
 
-- `comun/arquitectura.md` y `comun/api.md`.
 - `integraciones.md`, con las rutas y los mensajes.
 - Los tipos comunes: si existen y dónde viven.
-- Alinear `k-back-modules`, `k-back-controller` y `controller.md`, que hoy describen un `controller` dentro del módulo y no conocen `web/`.
+- Dónde viven los listeners de colas dentro de la estructura del módulo.
+- La seguridad: login, JWT corto, API key de VISA y empresas, permisos por zona y la comprobación de la propiedad de tarjeta y comercio.

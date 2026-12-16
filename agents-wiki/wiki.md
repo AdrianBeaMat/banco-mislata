@@ -49,10 +49,13 @@ eso va en los planes.
   Si cambia una, se cambia la otra.
 - El frontmatter tiene que ser YAML válido: si la frase lleva ` : ` o empieza por un carácter
   especial, va entre comillas.
-- Las rutas con `/` inicial parten de la raíz del repositorio (`/agents-wiki/front/componente/TEMA.md`,
+- Las rutas con `/` inicial parten de la raíz del repositorio (`/agents-wiki/front/arquitectura.md`,
   `/back/src/main/App.java`); sin `/`, de la carpeta del fichero que la contiene (`../comun/ADR.md`);
   con esquema, son una URL. Se usa la forma más corta y clara.
 - Solo `[texto](destino)` es un enlace: los `[[wikilinks]]` no lo son.
+- Las páginas no pegan código fuente: los nombres, firmas y valores van en línea o en tablas. El
+  único bloque de código permitido es un árbol de carpetas en `text`. Si una pieza se copia tal
+  cual, se describe como convención, no como ejemplo.
 - Cualquier otro fichero es una página sobre un concepto, en minúsculas y con `-` entre palabras
   (`cuenta.md`, `otros-bancos.md`).
 - Si algo se puede hacer con un script, se hace con un script y se deja en `scripts/`.

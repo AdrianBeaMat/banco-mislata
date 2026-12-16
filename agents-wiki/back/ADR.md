@@ -34,14 +34,14 @@ arquitectura.
 **Contexto.** `k-back-persistence` obliga a elegir una tecnología por proyecto y no deja que la
 decida el agente.
 
-**Decisión.** JPA con Hibernate, con `DAO/impl/JPA` como única implementación.
+**Decisión.** JPA con Hibernate, con `dao/impl/jpa` como única implementación.
 
 **Alternativas descartadas.**
 
 - *JDBC.* Control total del SQL, pero el CRUD y el mapeo se escriben a mano en cada tabla.
 - *Las dos a la vez.* Dos caminos para lo mismo y dos formas de leer los mismos datos.
 
-**Consecuencias.** `DAO/impl/JDBC` queda vacía; las consultas dentro de un módulo salen sin SQL,
+**Consecuencias.** `dao/impl/jdbc` queda vacía; las consultas dentro de un módulo salen sin SQL,
 pero entre módulos no hay atajo: se pide por la API. Además, las claves ajenas entre módulos se
 mapean como `Long` y no como `@ManyToOne` (ADR-05), así que no hay navegación por objetos de un
 módulo a otro.
@@ -63,27 +63,29 @@ comprueba.
 El orden lo manda la clave ajena, no el módulo, así que `movimiento` (de `ledger`) necesita que
 exista `tarjeta` (de `payments`).
 
-## ADR-04 — Toda la entrada vive en `web/`
+## ADR-04 — La entrada HTTP vive en el `controller` de cada módulo
 
-**Contexto.** La skill pide un `controller` por módulo, pero las pantallas cruzan módulos (el
-detalle de la cuenta junta `ledger` y `payments`) y VISA o las empresas no se autentican con
-sesión, sino con una API key.
+**Contexto.** Las pantallas cruzan módulos (el detalle de la cuenta junta `ledger` y `payments`) y
+VISA o las empresas no se autentican con sesión, sino con una API key. Hay que decidir dónde vive
+la entrada.
 
-**Decisión.** Una sola capa de entrada, `web/`, con cinco zonas: `clientarea`, `backoffice`,
-`api`, `messaging` y `security`. Los módulos no llevan `controller` con código.
+**Decisión.** Cada módulo expone sus endpoints en su `internal/controller/`, con la estructura de
+`k-back-controller`. Lo que cruza módulos lo compone el módulo dueño con la API externa del otro:
+el detalle de la cuenta lo monta `ledger` pidiendo a `payments` la tarjeta y el terminal.
 
 **Alternativas descartadas.**
 
-- *Un controller por módulo.* Para pintar una pantalla, un módulo tendría que llamar a otro y
-  acabaría teniendo HTTP dentro.
-- *Repartidos: el módulo para lo suyo y `web` para lo compuesto.* Dos sitios y, en cada endpoint,
-  la duda de dónde va.
+- *Una sola capa de entrada, `web/`.* Fue la decisión anterior: cinco zonas —`clientarea`,
+  `backoffice`, `api`, `messaging` y `security`— y módulos sin `controller` con código. Duplicaba
+  la frontera, dejaba la entrada fuera de la estructura de `k-back-modules` y obligaba a alinear
+  las skills con una pieza que no contemplaban.
+- *Repartidos: el módulo para lo suyo y una capa aparte para lo compuesto.* Dos sitios y, en cada
+  endpoint, la duda de dónde va.
 - *Un BFF aparte.* Otro despliegue y otra autenticación para el mismo monolito.
 
-**Consecuencias.** `k-back-modules` y `k-back-controller` hay que alinearlas: hoy exigen el
-`controller` dentro del módulo y no conocen `web/`. `web` es la pieza que más crece y hay que
-vigilar que no gane lógica de negocio. A cambio, un módulo se puede usar desde cualquier entrada:
-una pantalla, una cola o un test.
+**Consecuencias.** Cada módulo protege lo suyo y no hay una pieza central que crezca sin control.
+Un módulo se puede usar desde cualquier entrada: una pantalla, una cola o un test. Queda sin
+decidir dónde viven los listeners de colas y la seguridad.
 
 ## ADR-05 — Las claves ajenas cruzan módulos; las relaciones JPA no
 
@@ -103,28 +105,27 @@ guarda `tarjetaId`.
 **Consecuencias.** Nada se borra de verdad —la cuenta se cierra, la tarjeta se cancela, el cliente
 no se da de baja y el banco propio no se borra—, así que las restricciones no arrastran borrados
 en cascada. El orden de las migraciones se complica. Y una pantalla que necesita datos de dos
-módulos hace dos llamadas o se compone en `web`.
+módulos los compone el módulo dueño con la API del otro.
 
 ## ADR-06 — La sesión es un JWT corto, sin tabla
 
 **Contexto.** El front es una SPA y hay dos zonas con roles distintos: la banca online del cliente
 y el panel del trabajador.
 
-**Decisión.** `web/security` emite un JWT firmado con el rol y una caducidad de 15 a 30 minutos, y
-lo valida en cada petición.
+**Decisión.** Un JWT firmado con el rol y una caducidad de 15 a 30 minutos, emitido en el login y
+validado en cada petición. Dónde vive exactamente esa emisión y esa validación queda pendiente.
 
 **Alternativas descartadas.**
 
 - *Sesión en base de datos.* Revocable al instante, pero obliga a dar tablas y persistencia a
-  `web`, que tiene que ser fina.
+  quien emite el token.
 - *Sesión HTTP en memoria de Spring.* Solo encaja con un front server-side; aquí el front es una
   SPA.
 - *Lista de tokens revocados en memoria.* Se pierde al reiniciar y no vale con más de una
   instancia.
 
 **Consecuencias.** No se puede echar a alguien con la sesión abierta: se espera a que caduque. Lo
-que sí es inmediato es bloquear el login (cuarto intento fallido) y sustituir una API key. `web`
-se queda sin tablas ni entidades.
+que sí es inmediato es bloquear el login (cuarto intento fallido) y sustituir una API key.
 
 ## ADR-07 — VISA es una empresa sembrada, con su CIF en configuración
 
@@ -132,7 +133,7 @@ se queda sin tablas ni entidades.
 más.
 
 **Decisión.** VISA se siembra como cliente de tipo empresa, con su API key, y su CIF vive en la
-configuración. `web/api` compara el cliente de la clave con ese CIF.
+configuración. El filtro de las rutas `/api/visa/**` compara el cliente de la clave con ese CIF.
 
 **Alternativas descartadas.**
 
