@@ -4,3 +4,7 @@
   gap: var(--mlt-sys-spacing-24);
   min-width: 0;
 }
+
+mat-progress-bar {
+  border-radius: var(--mlt-sys-radius-2);
+}

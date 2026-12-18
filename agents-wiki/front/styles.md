@@ -16,14 +16,17 @@ styles/
 │   └── _variables.scss          todas las escalas: espacios, colores, tipografía, sombras...
 ├── s02_vendor/
 │   └── material/
-│       └── _sistema.scss        el mixin aplicar-sistema() con mat.theme-overrides
-│                                (los _card.scss, _table.scss... se añaden cuando haga falta)
+│       ├── _sistema.scss        el mixin aplicar-sistema() con mat.theme-overrides
+│       ├── _card.scss           el mixin aplicar-card() con mat.card-overrides
+│       ├── _table.scss          el mixin aplicar-table() con mat.table-overrides
+│       └── _dialog.scss         el mixin aplicar-dialog() con mat.dialog-overrides
 ├── s03_base/
 │   ├── _system-tokens.scss      los --mlt-sys-* de escalas y paletas
 │   ├── _semantic-tokens.scss    los --mlt-sys-color-* de los roles
 │   └── _reset.scss
 ├── s04_components/
-│   └── _c-baldosa.scss          el único: un bloque c- que usan varios componentes
+│   ├── _c-baldosa.scss          bloque c- para el cuadrado con icono
+│   └── _c-enlace.scss           bloque c- para fichas y tarjetas clicables
 ├── s05_layouts/
 │   ├── _l-centrado.scss
 │   ├── _l-flex.scss
@@ -47,6 +50,8 @@ styles/
   `s01_utilities` y densidad neutra.
 - Aplica después `sistema.aplicar-sistema()`, el mixin de `s02_vendor/material/_sistema.scss`,
   que llama a `mat.theme-overrides` con nuestros tokens.
+- Aplica también los overrides de Material de `_card.scss`, `_table.scss` y `_dialog.scss` con
+  `card.aplicar-card()`, `table.aplicar-table()` y `dialogo.aplicar-dialog()`.
 
 `mat.theme` obliga a darle una paleta, pero `mat.theme-overrides` reescribe después todos los
 colores con nuestros tokens, así que **esa paleta no se ve en ningún sitio**. Si cambias la paleta y
@@ -58,27 +63,31 @@ Las escalas de las que salen todos los tokens: espacios, colores, tipografía, s
 bordes. Es el único sitio donde se escriben valores; el resto de ficheros usa un
 `var(--mlt-sys-...)`.
 
+Las escalas incluyen el espaciado `2px`, los tamaños `280px`, `380px` y `1120px`, y la sombra `xl`.
+Los tokens semánticos incluyen `principal-hover`, `peligro-hover`, `aviso-claro` y los colores
+translúcidos (`claro-*`, `tinta-*`, `alternativo-35` y `peligroso-40`).
+
 ## s02_vendor
 
 La carpeta que decide el aspecto de Material. `_sistema.scss` cambia con `mat.theme-overrides` los
 colores, la tipografía, las esquinas y las sombras de Material por nuestros tokens. No emite estilos
 por sí solo: expone el mixin `aplicar-sistema()`, que `styles.scss` llama después de `mat.theme`.
 
-De momento solo existe `_sistema.scss`. Cuando se personalice un componente concreto se añade su
-fichero (`_card.scss`, `_table.scss`, `_dialog.scss`...) con su `mat.<componente>-overrides`.
+Los componentes concretos que se personalizan tienen su fichero con su `mat.<componente>-overrides`:
+
+| Fichero | Mixin | Claves que toca |
+| --- | --- | --- |
+| `_sistema.scss` | `aplicar-sistema()` | Colores, tipografía, formas, elevación y estados de todo Material. |
+| `_card.scss` | `aplicar-card()` | Forma, color, sombra y borde de `mat-card` (`elevated-*` y `outlined-*`). |
+| `_table.scss` | `aplicar-table()` | Fondo transparente, color de cabecera, texto de fila y contorno de fila de `mat-table`. |
+| `_dialog.scss` | `aplicar-dialog()` | Radio, color y sombra del contenedor de `MatDialog`. |
 
 El patrón de todos ellos es el mismo:
 
 - Se importa el paquete de Material.
-- Se llama al `*-overrides` del componente dentro del selector `html`.
+- Se expone un mixin que llama al `*-overrides` del componente.
+- `styles.scss` llama a esos mixins dentro del selector `html`, después de `aplicar-sistema()`.
 - Cada valor del mapa sale de un token `--mlt-sys-*`.
-
-Dos ejemplos de las claves que se tocan:
-
-| Fichero | Claves típicas |
-| --- | --- |
-| `_card.scss` | Color y ancho del borde, sombra del contenedor. |
-| `_dialog.scss` | Radio, color y sombra del contenedor. |
 
 El marco de los diálogos (`mlt-dialogo`) está en [Shared](shared.md).
 
@@ -92,13 +101,18 @@ Cambian de una versión a otra y el estilo deja de funcionar sin avisar. Todo se
   `_variables.scss`.
 - `_semantic-tokens.scss`: los `--mlt-sys-color-*` de los roles (principal, peligro, superficie,
   texto...). Los componentes usan estos tokens, no los de la paleta cruda.
-- `_reset.scss`: el reset de los elementos HTML.
+- `_reset.scss`: el reset de los elementos HTML; incluye el tamaño base de `mat-icon` con tokens
+  (`size-24`, `font-size-24` y `line-height-1`).
 
 ## s04_components
 
 **Casi vacía.** Un componente con HTML es un componente de Angular y su CSS va en su propio
 `.scss`. Aquí solo quedan los bloques `c-` que son solo CSS y los usan varios componentes:
-`c-baldosa`, el cuadrado con un icono que sale en los títulos, las tarjetas y la cabecera.
+`c-baldosa`, el cuadrado con un icono que sale en los títulos, las tarjetas y la cabecera, y
+`c-enlace`, el enlace sin subrayado y con foco visible que envuelve fichas y tarjetas clicables.
+
+`_g-enlace.scss` ya no existe en `s06_global`: su estilo se ha movido a `_c-enlace.scss` en
+`s04_components`, y `styles.scss` carga este último.
 
 Los componentes de `shared/` llevan su `.scss` en su carpeta. El botón también, pero es un
 componente de atributo con `ViewEncapsulation.None`: sus clases `c-boton` son CSS global; el fichero
@@ -116,7 +130,7 @@ Cancelar y Aceptar de un formulario o de un diálogo.
 ## s06_global
 
 Las clases `g-` de utilidad global: caja, color, espaciado y tipografía. Se aplican directamente en
-las plantillas para ajustar un detalle sin crear un componente.
+las plantillas para ajustar un detalle sin crear un componente. Ya no incluye `_g-enlace.scss`.
 
 ## Reglas
 
@@ -126,6 +140,7 @@ las plantillas para ajustar un detalle sin crear un componente.
   bloques CSS compartidos.
 - Las clases de los componentes siguen BEM con el prefijo `c-`; las de layout, `l-`; las globales,
   `g-`.
-- No se tocan las clases internas de Material: se usan los `*-overrides` de `s02_vendor/material/`.
+- No se tocan las clases internas de Material: se usan los `*-overrides` de `s02_vendor/material/`
+  (`_sistema.scss`, `_card.scss`, `_table.scss` y `_dialog.scss`).
 - Los nombres de los tokens están fijados en `_system-tokens.scss` y `_semantic-tokens.scss`; los
   usan el resto de las páginas con `var(--mlt-sys-...)`.

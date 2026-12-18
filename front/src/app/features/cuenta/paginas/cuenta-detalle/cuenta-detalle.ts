@@ -5,56 +5,67 @@ import {
   computed,
   inject,
   input,
+  numberAttribute,
   signal,
-} from '@angular/core';
+} 
+from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { mensajesError } from '../../../../api/api';
 import { CuentaApi } from '../../../../api/cuenta/cuenta-api';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
 import { CampoLectura } from '../../../../shared/ui/componentes/campo-lectura/campo-lectura';
-import { Cargando } from '../../../../shared/ui/componentes/cargando/cargando';
+import { Columna } from '../../../../shared/ui/componentes/columna/columna';
 import { Mensajes } from '../../../../shared/ui/componentes/mensajes/mensajes';
+import { Recurso } from '../../../../shared/ui/componentes/recurso/recurso';
 import {
-  ColumnaTabla,
-  FilaTabla,
+  RegistroTabla,
   Tabla,
-} from '../../../../shared/ui/componentes/tabla/tabla';
+} 
+from '../../../../shared/ui/componentes/tabla/tabla';
+import { Tarjeta } from '../../../../shared/ui/componentes/tarjeta/tarjeta';
+import { Titulo } from '../../../../shared/ui/componentes/titulo/titulo';
 import { Pagina } from '../../../../shared/ui/layout/pagina/pagina';
-import { DialogoMovimientoService } from '../../dialogos/dialogo-movimiento/dialogo-movimiento.service';
 import { TarjetaFisica } from '../../componentes/tarjeta-fisica/tarjeta-fisica';
+import { DialogoMovimientoService } from '../../dialogos/dialogo-movimiento/dialogo-movimiento-service';
 
 const MOVIMIENTOS_VISIBLES = 5;
 const MOVIMIENTOS_MAXIMO = 30;
 
 @Component({
-  selector: 'mlt-cuenta-detalle',
   imports: [
     Boton,
     CampoLectura,
-    Cargando,
+    Columna,
     MatCardModule,
     MatIconModule,
     Mensajes,
     Pagina,
+    Recurso,
     Tabla,
+    Tarjeta,
     TarjetaFisica,
+    Titulo,
   ],
   templateUrl: './cuenta-detalle.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CuentaDetalle {
   private readonly cuentaApi = inject(CuentaApi);
-  private readonly dialogoMovimiento = inject(DialogoMovimientoService);
 
-  readonly id = input.required<string>();
+  // El diálogo de movimiento se abre desde aquí con su servicio.
+  private readonly dialogo = inject(DialogoMovimientoService);
+
+  readonly id = input.required<number, string>({
+    transform: numberAttribute,
+  });
 
   readonly cuentaId = computed(() => {
-    const id = Number(this.id());
+    const id = this.id();
     return Number.isFinite(id) && id > 0 ? id : undefined;
   });
 
-  readonly detalle = this.cuentaApi.detalle(this.cuentaId);
+  readonly detalle = this.cuentaApi.getCuenta(this.cuentaId);
 
   // value() lanza si el recurso está en error: se consulta antes.
   readonly cuenta = computed(() =>
@@ -100,13 +111,7 @@ export class CuentaDetalle {
     () => this.movimientos().length >= MOVIMIENTOS_MAXIMO,
   );
 
-  readonly columnasMovimientos: readonly ColumnaTabla[] = [
-    { clave: 'fecha', titulo: 'Fecha' },
-    { clave: 'concepto', titulo: 'Concepto' },
-    { clave: 'importe', titulo: 'Importe', tipo: 'importe' },
-  ];
-
-  readonly filasMovimientos = computed<readonly FilaTabla[]>(() =>
+  readonly datosMovimientos = computed<readonly RegistroTabla[]>(() =>
     this.movimientosVisibles().map((movimiento) => ({
       id: movimiento.id,
       fecha: formatDate(movimiento.fecha, 'dd/MM/yyyy', 'es-ES'),
@@ -119,7 +124,7 @@ export class CuentaDetalle {
     this.mostrarTodos.update((valor) => !valor);
   }
 
-  abrirMovimiento(fila: FilaTabla): void {
+  abrirMovimiento(fila: RegistroTabla): void {
     const id = Number(fila['id']);
     const movimiento = this.movimientos().find((elemento) => elemento.id === id);
 
@@ -131,6 +136,6 @@ export class CuentaDetalle {
       (elemento) => elemento.id === movimiento.tarjetaId,
     );
 
-    this.dialogoMovimiento.abrir(movimiento, tarjeta);
+    this.dialogo.abrir(movimiento, tarjeta);
   }
 }

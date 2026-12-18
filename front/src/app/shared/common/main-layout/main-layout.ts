@@ -29,7 +29,9 @@ export class MainLayout {
   private readonly breakpoint = inject(BreakpointObserver);
 
   readonly esMovil = toSignal(
-    this.breakpoint.observe('(max-width: 959px)').pipe(map((resultado) => resultado.matches)),
+    this.breakpoint
+      .observe('(max-width: 959px)')
+      .pipe(map((resultado) => resultado.matches)),
     { initialValue: false },
   );
 }

@@ -2,17 +2,33 @@
   display: block;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
 }
 
 .c-tabla {
   width: 100%;
+}
+
+.c-tabla__contenido {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.c-tabla__tabla {
+  width: 100%;
   background: transparent;
 }
 
-.c-tabla__cabecera--importe,
-.c-tabla__celda--importe {
+.c-tabla__cabecera--numerica,
+.c-tabla__celda--numerica {
   text-align: right;
+}
+
+.c-tabla__celda--destacada {
+  font-weight: var(--mlt-sys-font-weight-600);
+}
+
+.c-tabla__celda--secundaria {
+  color: var(--mlt-sys-color-texto-suave);
 }
 
 .c-tabla__importe {
@@ -29,15 +45,15 @@
   color: var(--mlt-sys-color-peligro);
 }
 
-.c-tabla .c-tabla__fila--seleccionable {
+.c-tabla__fila--pulsable {
   cursor: pointer;
 }
 
-.c-tabla .c-tabla__fila--seleccionable:hover {
+.c-tabla__fila--pulsable:hover {
   background: var(--mlt-sys-color-contenedor-principal);
 }
 
-.c-tabla .c-tabla__fila--seleccionable:focus-visible {
+.c-tabla__fila--pulsable:focus-visible {
   outline: var(--mlt-sys-border-width-2) solid var(--mlt-sys-color-principal);
   outline-offset: calc(var(--mlt-sys-border-width-2) * -1);
 }

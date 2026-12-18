@@ -13,9 +13,11 @@
     </span>
   </header>
 
-  <div class="c-cuenta-ficha__saldo">
-    <span class="c-cuenta-ficha__etiqueta">Saldo</span>
-    <span class="c-cuenta-ficha__importe">{{ cuenta().saldo | currency: 'EUR' }}</span>
+  <div class="c-cuenta-ficha__disponible">
+    <span class="c-cuenta-ficha__etiqueta">Disponible</span>
+    <span class="c-cuenta-ficha__importe">{{
+      cuenta().disponible | currency: 'EUR'
+    }}</span>
   </div>
 
   <footer class="c-cuenta-ficha__pie">

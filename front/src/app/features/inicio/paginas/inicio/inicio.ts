@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { CLIENTE_DEMO_ID, mensajesError } from '../../../../api/api';
@@ -8,21 +7,23 @@ import { CuentaBancariaFicha } from '../../../cuenta/componentes/cuenta-bancaria
 import { TarjetaFisica } from '../../../cuenta/componentes/tarjeta-fisica/tarjeta-fisica';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
 import { CampoLectura } from '../../../../shared/ui/componentes/campo-lectura/campo-lectura';
-import { Cargando } from '../../../../shared/ui/componentes/cargando/cargando';
+import { Recurso } from '../../../../shared/ui/componentes/recurso/recurso';
+import { Tarjeta } from '../../../../shared/ui/componentes/tarjeta/tarjeta';
+import { Titulo } from '../../../../shared/ui/componentes/titulo/titulo';
 import { Pagina } from '../../../../shared/ui/layout/pagina/pagina';
 
 @Component({
-  selector: 'mlt-inicio',
   imports: [
     Boton,
     CampoLectura,
-    Cargando,
     CuentaBancariaFicha,
-    MatCardModule,
     MatIconModule,
     Pagina,
+    Recurso,
     RouterLink,
+    Tarjeta,
     TarjetaFisica,
+    Titulo,
   ],
   templateUrl: './inicio.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +33,7 @@ export class Inicio {
 
   readonly clienteId = signal(CLIENTE_DEMO_ID);
 
-  readonly cuentasRecurso = this.cuentaApi.cuentasCliente(this.clienteId);
+  readonly cuentasRecurso = this.cuentaApi.getCuentas(this.clienteId);
 
   // value() lanza si el recurso está en error: se consulta antes.
   readonly cuentas = computed(() =>

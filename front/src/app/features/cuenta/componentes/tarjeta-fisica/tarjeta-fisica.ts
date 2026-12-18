@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { TarjetaCuenta } from '../../../../api/cuenta/cuenta-detalle.model';
+import { TarjetaCuenta } from '../../../../api/cuenta/cuenta.model';
 
 // =============================================================
 // mlt-tarjeta-fisica

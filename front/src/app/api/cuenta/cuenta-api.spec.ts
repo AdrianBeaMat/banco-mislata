@@ -21,7 +21,7 @@ describe('CuentaApi', () => {
 
   it('pide las cuentas del cliente a /api/cuentas?clienteId=:id', async () => {
     const clienteId = signal(1);
-    const recurso = TestBed.runInInjectionContext(() => api.cuentasCliente(clienteId));
+    const recurso = TestBed.runInInjectionContext(() => api.getCuentas(clienteId));
 
     TestBed.tick();
     const peticion = http.expectOne('/api/cuentas?clienteId=1');
@@ -46,7 +46,7 @@ describe('CuentaApi', () => {
 
   it('pide el detalle de la cuenta a /api/cuentas/:id', async () => {
     const id = signal<number | undefined>(1);
-    const recurso = TestBed.runInInjectionContext(() => api.detalle(id));
+    const recurso = TestBed.runInInjectionContext(() => api.getCuenta(id));
 
     TestBed.tick();
     const peticion = http.expectOne('/api/cuentas/1');

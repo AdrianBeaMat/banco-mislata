@@ -1,6 +1,7 @@
 package com.bancomislata.modules.ledger.internal.domain.repository;
 
 import com.bancomislata.modules.ledger.internal.domain.model.Cuenta;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -10,4 +11,6 @@ import java.util.Optional;
 public interface CuentaRepository {
 
     Optional<Cuenta> buscarPorId(Long id);
+
+    List<Cuenta> buscarPorCliente(Long clienteId);
 }

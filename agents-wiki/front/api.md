@@ -36,10 +36,14 @@ así un cambio de base se hace en un sitio.
 
 - `API_BASE_URL` es la base de todas las llamadas. De momento vale `/api`, pero se ajustará a
   `../comun/api.md`.
-- `apiUrl(controller, ...partes)` junta la base, el controller y los trozos de la ruta en una URL.
-- `Mensaje` es el tipo común de los mensajes que devuelve el back.
+- `apiUrl(...partes)` junta la base y las partes de la ruta con `/`, codificando cada parte con
+  `encodeURIComponent`. Solo normaliza las barras finales de la base, sin aplicar `replace` sobre
+  toda la URL, para no romper una `API_BASE_URL` absoluta (`https://...`). Ejemplo:
+  `apiUrl('cuentas', 1)` devuelve `/api/cuentas/1`.
+- `CuerpoError` es el tipo común del cuerpo de error del back, con `mensaje` o `mensajes`.
 - `mensajesError(error)` saca los mensajes de una respuesta de error para enseñarlos con
-  `mlt-mensajes`.
+  `mlt-mensajes`; entiende `mensajes`, `mensaje`, un cuerpo de texto y respuestas sin cuerpo o sin
+  conexión.
 
 La forma del error la fija el back y se documenta en `../comun/api.md`.
 
@@ -48,12 +52,13 @@ La forma del error la fija el back y se documenta en `../comun/api.md`.
 Un método por consulta. Las lecturas devuelven un `httpResource`; las escrituras, un `Observable`
 hecho con `HttpClient`. `HttpResourceRef` es el tipo que devuelve `httpResource`.
 
-El servicio de `CuentaBancariaController` es el ejemplo de referencia:
+El servicio del controller de cuentas es el ejemplo de referencia (`api/cuenta/cuenta-api.ts`,
+clase `CuentaApi`):
 
 | Método | Tipo | Qué devuelve |
 | --- | --- | --- |
-| `getCuentas()` | Lectura | El recurso con la lista de cuentas. |
-| `getCuenta(id)` | Lectura por parámetro | El recurso con una cuenta, que se recarga cuando cambia la señal `id`. |
+| `getCuentas()` | Lectura | El recurso con la lista de cuentas; recibe la señal `clienteId` y pide `/api/cuentas?clienteId=:id`. |
+| `getCuenta(id)` | Lectura por parámetro | El recurso con una cuenta; recibe la señal `id`, pide `/api/cuentas/:id` y se recarga cuando cambia. |
 | `crearCuenta(datos)` | Escritura | El `Observable` con la cuenta creada. |
 | `cerrarCuenta(id)` | Escritura | El `Observable` que confirma el cierre. |
 
@@ -72,15 +77,19 @@ El servicio de `CuentaBancariaController` es el ejemplo de referencia:
 Una interfaz por recurso, con los mismos campos que el DTO del back y con los mismos nombres. No se
 añaden campos que el back no envía ni se renombran.
 
-El modelo de cuenta bancaria es el ejemplo de referencia:
+Los modelos de cuenta viven en `api/cuenta/cuenta.model.ts`: `CuentaResumen`, `CuentaDetalle`,
+`Movimiento` y `TarjetaCuenta`. `CuentaResumen` es el ejemplo de referencia; `CuentaDetalle` lo
+extiende con `movimientos`.
 
 | Campo | Qué es |
 | --- | --- |
 | `id` | El identificador que da el back. |
+| `alias` | El nombre visible de la cuenta. |
 | `iban` | El IBAN visible de la cuenta. |
 | `saldo` | El saldo, como `number`. |
 | `disponible` | El disponible, como `number`. |
 | `cerrada` | Si la cuenta está cerrada. |
+| `tarjetas` | Las tarjetas asociadas a la cuenta. |
 
 - Los importes llegan como `number`; el formato lo pone la plantilla con `currency`, no el modelo.
 - Si un modelo lo devuelven dos controllers, va a `views/` y ninguna carpeta de controller importa
@@ -98,22 +107,20 @@ Cada servicio lleva su `.spec.ts`, que comprueba que cada método pide la URL qu
 - Los proveedores de test son el cliente HTTP real y el cliente de pruebas.
 - Para las lecturas con `httpResource` hay que dejar avanzar la petición con `TestBed.tick()` y
   esperar a que la aplicación quede estable.
-- La petición se reclama comprobando que su URL acaba en la ruta del controller y se contesta con
-  los datos de prueba.
+- La petición se reclama con la URL exacta de la consulta y se contesta con los datos de prueba.
+- `api.spec.ts` cubre `apiUrl()` (incluida la codificación de partes) y `mensajesError()`;
+  `cuenta-api.spec.ts` cubre `getCuentas()` y `getCuenta(id)`.
 - No se prueba la implementación del servicio, solo el contrato con el back.
 
-## Modo demo (mocks)
+## El back real
 
-Mientras el back no exponga el listado de cuentas ni los movimientos, el front se los sirve con el
-interceptor de `api/mock/cuenta-mock.interceptor.ts`, activo con la constante `USAR_MOCKS` que
-`app.config.ts` pone en `withInterceptors`. Los datos están en `cuenta-mock.data.ts`.
+El front consume siempre el back real: no hay datos locales de reserva. El servidor de desarrollo
+reenvía `/api` a `http://localhost:8080` con `front/proxy.conf.json`, que además quita el prefijo
+`/api`; el back y su MariaDB tienen que estar levantados antes de arrancar el front, o las
+llamadas a `/api` fallan.
 
-- El interceptor responde a `GET /cuentas?clienteId=:id` y a `GET /cuentas/:id`, con un pequeño
-  retardo para que se vea la carga, y responde 404 con el cuerpo de error del back si la cuenta no
-  existe.
-- Para volver al back real basta con poner `USAR_MOCKS` a `false`: los servicios y las páginas no
-  cambian. Los endpoints previstos son `GET /cuentas?clienteId=:id` y `GET /cuentas/:id` con
-  `alias`, `movimientos` (hasta 30) y las tarjetas con `titular` y `caducidad`.
+El contrato REST de los endpoints de hoy —`GET /cuentas?clienteId={id}` y `GET /cuentas/{id}`—,
+con sus estados y el formato de los errores, está en `../comun/api.md`.
 
 ## Views
 

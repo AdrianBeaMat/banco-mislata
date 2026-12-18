@@ -32,9 +32,9 @@ shared/
 
 ## shared/ui/componentes
 
-Aquí van los componentes de interfaz genéricos: `mlt-tabla`, `mlt-tarjeta`, `mlt-campo-edicion`,
-`mlt-cargando`, `mlt-recurso`, `mlt-titulo`, `mlt-texto`, `mlt-mensajes`, `mlt-campo-lectura` y el
-marco `mlt-dialogo`.
+Aquí van los componentes de interfaz genéricos: `mlt-tabla`, `mlt-columna`, `mlt-tarjeta`,
+`mlt-campo-edicion`, `mlt-cargando`, `mlt-recurso`, `mlt-titulo`, `mlt-texto`, `mlt-mensajes`,
+`mlt-campo-lectura` y el marco `mlt-dialogo`.
 
 **No hay un componente propio por cada componente de Material.** Se crea uno solo en dos casos:
 
@@ -50,13 +50,25 @@ todas las plantillas.
 
 | Componente | Por dentro | Qué aporta |
 | --- | --- | --- |
-| `mlt-tabla` | `mat-card` y `mat-table` | Las columnas con `<mlt-columna>` |
+| `mlt-tabla` | `mat-card` y `mat-table` | Las columnas con `<mlt-columna>`, `pulsable` y `filaPulsada` |
+| `mlt-columna` | No pinta nada | Declara una columna de `mlt-tabla`: `campo`, `titulo`, `tipo`, `destacada`, `secundaria` y `numerico` |
 | `mlt-tarjeta` | `mat-card` | El título con icono y que se pueda plegar |
 | `mlt-campo-edicion` | `mat-form-field` y `matInput` | Etiqueta, campo y el botón de ver la contraseña |
 | `mlt-cargando` | `mat-progress-bar` | La barra mientras carga, los errores si falla y el contenido al terminar |
 | `mlt-recurso` | `mlt-cargando` | Recibe un `httpResource` de `api/` y pasa sus datos a la tabla o la ficha de dentro |
 | `mlt-dialogo` | `mat-dialog-close` | El marco de todos los diálogos: título y botón de cerrar |
 | `mlt-titulo`, `mlt-texto`, `mlt-mensajes`, `mlt-campo-lectura` | HTML propio | Material no tiene nada parecido |
+
+**Tabla y columnas.** `mlt-tabla` recibe `[datos]`, `[pulsable]` y emite `(filaPulsada)`; por dentro
+construye un `mat-table` con una columna por cada `<mlt-columna>` proyectada. `mlt-columna` no
+pinta nada por sí misma: declara `campo` y `titulo` (obligatorios), `tipo` (`texto`, `moneda` o
+`importe`) y los flags visuales `destacada`, `secundaria` y `numerico`. Cuando `pulsable` es
+verdadero, la fila se activa con clic o teclado (Enter o Espacio) y emite la fila pulsada.
+
+**Recurso.** `mlt-recurso` recibe `[recurso]` (el `HttpResourceRef`) y `[error]` (los mensajes ya
+convertidos con `mensajesError()` por la página, porque `shared/ui` no importa de `api/`). Muestra
+`mlt-cargando` mientras carga o los errores y entrega los datos al `<ng-template let-datos>`
+proyectado.
 
 ### Cómo se crea un componente
 
@@ -150,8 +162,7 @@ convención del proyecto (la otra es el marco de los diálogos):
   que hace Material con sus botones y lo que permite que las clases sean CSS normal.
 - **Estilos**: siguen BEM. El bloque es `c-boton` y cada función es un modificador,
   `c-boton--funcion-normal`. Los colores, el radio, el borde y la tipografía salen de los tokens
-  `--mlt-sys-*`; sus nombres son provisionales hasta que exista `styles/` y se fijan en
-  [Styles](styles.md).
+  `--mlt-sys-*` que se fijan en [Styles](styles.md).
 
 - **No hace falta `output()` para el click**: el `(click)` es el del `<a>` o el `<button>` nativo.
 - **Cuidado con el import**: hay que importar `Boton` en el `imports` del componente que lo usa.
@@ -168,8 +179,8 @@ Un diálogo son **dos piezas** que van en la misma carpeta:
 
 - El **componente de contenido**: un componente normal, con su HTML y su TS (y su SCSS solo si lo
   necesita). El HTML es lo que se ve dentro de la ventana, envuelto en `<mlt-dialogo>`.
-- El **servicio**: es lo que se llama desde TypeScript. Tiene un método `open()` que recibe como
-  mínimo la `ConfiguracionDialogo` (título, ancho) y abre el componente con `MatDialog`.
+- El **servicio**: es lo que se llama desde TypeScript. Tiene un método para abrir el diálogo que
+  recibe como mínimo la `ConfiguracionDialogo` (título, ancho) y abre el componente con `MatDialog`.
 
 ```text
 shared/ui/dialogos/
@@ -180,11 +191,15 @@ shared/ui/dialogos/
     └── <dialogo>.spec.ts
 ```
 
+El fichero del servicio se llama `<dialogo>-service.ts`, con guion y no con punto. El servicio del
+diálogo de movimiento del código actual es `DialogoMovimientoService`, en
+`features/cuenta/dialogos/dialogo-movimiento/dialogo-movimiento-service.ts`, y abre el diálogo con
+su método `abrir(movimiento, tarjeta)`.
+
 ### El marco: mlt-dialogo
 
 El marco se crea **una sola vez** en `shared/ui/componentes/dialogo/`. Da forma de ventana a todos
-los diálogos y define `ConfiguracionDialogo`, que todos los servicios usan como primer argumento de
-su `open()`.
+los diálogos y define `ConfiguracionDialogo`, que los servicios usan para configurar la ventana.
 
 | Parte | Qué hace |
 | --- | --- |
@@ -233,8 +248,8 @@ porque no lleva texto.
 
 ### Cómo se abre desde una página
 
-La página inyecta **el servicio del diálogo**, nunca `MatDialog` ni el componente, y llama a
-`open()` con la `ConfiguracionDialogo`.
+La página inyecta **el servicio del diálogo**, nunca `MatDialog` ni el componente, y llama a su
+método para abrirlo con los datos y la configuración de la ventana.
 
 - Si el resultado no es `true`, no se hace nada: el usuario ha cancelado.
 - El diálogo no llama al API: devuelve la decisión y el que lo abrió es el que escribe.
@@ -249,11 +264,13 @@ lo que se ve. No se abre el diálogo de verdad.
 
 Los layouts colocan a otros componentes y no se ven. Los nombres siguen el bloque `l-` de BEM.
 
-- `mlt-pagina`: el marco de una página. Arriba el título y debajo el contenido.
+- `mlt-pagina`: el contenedor de una página. No recibe título ni pinta nada propio: envuelve el
+  contenido proyectado y cada página coloca dentro su `mlt-titulo` y el resto.
 - `mlt-layout-formulario`: coloca etiquetas, campos y botones de un formulario.
 
-Dentro de `mlt-pagina`, lo normal es un `mlt-titulo` con su icono, tamaño y descripción, y debajo
-el contenido de la página.
+Dentro de `mlt-pagina`, lo normal es un `mlt-titulo` con `titulo`, `descripcion`, `icono` (nombre
+de icono de Material, por defecto `account_balance`) que se pinta con `mat-icon` dentro de
+`c-baldosa`, y `tamano` (`normal` o `xl`); debajo va el contenido de la página.
 
 ## shared/common
 

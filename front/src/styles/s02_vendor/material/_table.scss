@@ -1,0 +1,16 @@
+@use '@angular/material' as mat;
+
+// =============================================================
+// Tablas de Material
+// Personaliza mat-table con los tokens del proyecto.
+// =============================================================
+
+@mixin aplicar-table() {
+  @include mat.table-overrides((
+    background-color: transparent,
+    header-headline-color: var(--mlt-sys-color-texto-suave),
+    row-item-label-text-color: var(--mlt-sys-color-sobre-superficie),
+    row-item-outline-color: var(--mlt-sys-color-contorno-variante),
+    row-item-outline-width: var(--mlt-sys-border-width-1),
+  ));
+}

@@ -6,7 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 export const API_BASE_URL = '/api';
 
-// Cliente de demostración mientras no hay login.
+// Cliente de la demostración hasta que exista la sesión (ADR-06 del back).
 export const CLIENTE_DEMO_ID = 1;
 
 export interface CuerpoError {
@@ -19,9 +19,12 @@ export interface CuerpoError {
  * Ejemplo: apiUrl('cuentas', 1) -> /api/cuentas/1
  */
 export function apiUrl(...partes: readonly (string | number)[]): string {
-  return [API_BASE_URL, ...partes.map((parte) => String(parte))]
-    .join('/')
-    .replace(/\/{2,}/g, '/');
+  const base = API_BASE_URL.replace(/\/+$/, '');
+  const ruta = partes
+    .map((parte) => encodeURIComponent(String(parte)))
+    .join('/');
+
+  return ruta ? `${base}/${ruta}` : base;
 }
 
 /**

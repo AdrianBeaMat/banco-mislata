@@ -3,20 +3,13 @@
   flex-direction: column;
   gap: var(--mlt-sys-spacing-24);
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--mlt-sys-size-1120);
   min-width: 0;
   margin: 0 auto;
   padding: var(--mlt-sys-spacing-32);
 }
 
-.l-pagina__contenido {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mlt-sys-spacing-24);
-  min-width: 0;
-}
-
-.l-pagina__contenido > * {
+.l-pagina > * {
   min-width: 0;
 }
 

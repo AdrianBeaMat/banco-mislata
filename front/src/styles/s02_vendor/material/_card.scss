@@ -1,0 +1,20 @@
+@use '@angular/material' as mat;
+
+// =============================================================
+// Tarjetas de Material
+// Personaliza mat-card con los tokens del proyecto.
+// =============================================================
+
+@mixin aplicar-card() {
+  @include mat.card-overrides((
+    elevated-container-shape: var(--mlt-sys-radius-16),
+    elevated-container-color: var(--mlt-sys-color-superficie),
+    elevated-container-elevation: var(--mlt-sys-shadow-sm),
+
+    outlined-container-shape: var(--mlt-sys-radius-16),
+    outlined-container-color: var(--mlt-sys-color-superficie),
+    outlined-container-elevation: var(--mlt-sys-shadow-sm),
+    outlined-outline-color: var(--mlt-sys-color-contorno-variante),
+    outlined-outline-width: var(--mlt-sys-border-width-1),
+  ));
+}

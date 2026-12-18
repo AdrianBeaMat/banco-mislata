@@ -14,6 +14,7 @@
 $colores-sistema: (
   // Marca: azul → ámbar → rojo
   'principal':                   list.nth(v.$colores-principal, 5),
+  'principal-hover':             list.nth(v.$colores-principal, 6),
   'sobre-principal':             list.nth(v.$colores-blanco, 1),
   'contenedor-principal':        list.nth(v.$colores-principal, 1),
   'sobre-contenedor-principal':  list.nth(v.$colores-principal, 9),
@@ -36,6 +37,7 @@ $colores-sistema: (
 
   // Estados
   'peligro':                     list.nth(v.$colores-peligroso, 5),
+  'peligro-hover':               list.nth(v.$colores-peligroso, 6),
   'sobre-peligro':               list.nth(v.$colores-blanco, 1),
   'contenedor-peligro':          list.nth(v.$colores-peligroso, 1),
   'sobre-contenedor-peligro':    list.nth(v.$colores-peligroso, 9),
@@ -46,6 +48,7 @@ $colores-sistema: (
   'sobre-contenedor-exito':      list.nth(v.$colores-verde, 9),
 
   'aviso':                       list.nth(v.$colores-alternativo, 5),
+  'aviso-claro':                 list.nth(v.$colores-alternativo, 4),
   'sobre-aviso':                 list.nth(v.$colores-alternativo, 9),
   'contenedor-aviso':            list.nth(v.$colores-alternativo, 1),
   'sobre-contenedor-aviso':      list.nth(v.$colores-alternativo, 9),
@@ -70,6 +73,18 @@ $colores-sistema: (
   'texto-deshabilitado':         list.nth(v.$colores-gris, 5),
   'enlace':                      list.nth(v.$colores-principal, 5),
   'sobre-enlace':                list.nth(v.$colores-blanco, 1),
+
+  // Translúcidos: claro sobre superficies de marca y tinta oscura
+  'claro-16':                  rgba(list.nth(v.$colores-blanco, 1), 0.16),
+  'claro-22':                  rgba(list.nth(v.$colores-blanco, 1), 0.22),
+  'claro-45':                  rgba(list.nth(v.$colores-blanco, 1), 0.45),
+  'claro-70':                  rgba(list.nth(v.$colores-blanco, 1), 0.70),
+  'claro-85':                  rgba(list.nth(v.$colores-blanco, 1), 0.85),
+  'tinta-12':                  rgba(list.nth(v.$colores-principal, 9), 0.12),
+  'tinta-18':                  rgba(list.nth(v.$colores-principal, 9), 0.18),
+  'tinta-24':                  rgba(list.nth(v.$colores-principal, 9), 0.24),
+  'alternativo-35':            rgba(list.nth(v.$colores-alternativo, 5), 0.35),
+  'peligroso-40':              rgba(list.nth(v.$colores-peligroso, 5), 0.40),
 );
 
 // -------------------------------------------------------------

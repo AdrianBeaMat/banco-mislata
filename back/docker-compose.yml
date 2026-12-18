@@ -1,0 +1,23 @@
+# MariaDB para el back de Banco Mislata.
+# El puerto host es 3307 porque el 3306 de esta máquina lo ocupa un mysqld local.
+services:
+  db:
+    image: mariadb:11.4
+    ports:
+      - "3307:3306"
+    environment:
+      MARIADB_DATABASE: banco
+      MARIADB_USER: banco
+      MARIADB_PASSWORD: banco
+      MARIADB_ROOT_PASSWORD: banco
+    volumes:
+      - banco-mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  banco-mariadb-data:

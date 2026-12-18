@@ -1,6 +1,14 @@
 spring:
   application:
     name: banco
+  datasource:
+    url: jdbc:mariadb://localhost:3307/banco
+    username: banco
+    password: banco
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 
 server:
   port: 8080

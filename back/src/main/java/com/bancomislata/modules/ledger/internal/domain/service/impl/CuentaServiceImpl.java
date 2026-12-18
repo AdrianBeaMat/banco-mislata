@@ -4,6 +4,7 @@ import com.bancomislata.modules.ledger.internal.domain.exception.CuentaNoEncontr
 import com.bancomislata.modules.ledger.internal.domain.model.Cuenta;
 import com.bancomislata.modules.ledger.internal.domain.repository.CuentaRepository;
 import com.bancomislata.modules.ledger.internal.domain.service.CuentaService;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,5 +23,10 @@ public class CuentaServiceImpl implements CuentaService {
     public Cuenta obtenerCuenta(Long id) {
         return cuentaRepository.buscarPorId(id)
                 .orElseThrow(() -> new CuentaNoEncontradaException(id));
+    }
+
+    @Override
+    public List<Cuenta> listarPorCliente(Long clienteId) {
+        return cuentaRepository.buscarPorCliente(clienteId);
     }
 }

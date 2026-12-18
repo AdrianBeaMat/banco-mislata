@@ -1,98 +1,116 @@
-<mlt-pagina
-  titulo="Detalle de cuenta"
-  [descripcion]="descripcion()"
-  icono="account_balance"
->
-  <mlt-cargando [cargando]="detalle.isLoading()" [error]="mensajes()">
-    @if (cuenta(); as datos) {
-      <div class="l-rejilla l-rejilla--2">
-        <mat-card appearance="outlined">
-          <mat-card-content>
-            <mlt-campo-lectura
-              etiqueta="Saldo"
-              [valor]="datos.saldo"
-              [moneda]="true"
-            />
-          </mat-card-content>
-        </mat-card>
+<mlt-pagina>
+  <mlt-titulo
+    titulo="Detalle de cuenta"
+    [descripcion]="descripcion()"
+    icono="account_balance"
+  />
 
-        <mat-card appearance="outlined">
-          <mat-card-content>
-            <mlt-campo-lectura
-              etiqueta="Estado"
-              [valor]="datos.cerrada ? 'Cerrada' : 'Abierta'"
-              tamano="pequeno"
-            />
-          </mat-card-content>
-        </mat-card>
-      </div>
+  @if (!cuentaId()) {
+    <mlt-mensajes [mensajes]="['El identificador de la cuenta no es válido.']" />
+  } @else {
+    <mlt-recurso [recurso]="detalle" [error]="mensajes()">
+      <ng-template let-datos>
+        <div class="l-rejilla l-rejilla--2">
+          <mat-card>
+            <mat-card-content>
+              <mlt-campo-lectura
+                etiqueta="Saldo"
+                [valor]="datos.saldo"
+                [moneda]="true"
+              />
+            </mat-card-content>
+          </mat-card>
 
-      <mat-card appearance="outlined">
-        <mat-card-header>
-          <mat-card-title>Tarjetas</mat-card-title>
-          <mat-card-subtitle>Tarjetas asociadas a esta cuenta</mat-card-subtitle>
-        </mat-card-header>
+          <mat-card>
+            <mat-card-content>
+              <mlt-campo-lectura
+                etiqueta="Estado"
+                [valor]="datos.cerrada ? 'Cerrada' : 'Abierta'"
+                tamano="pequeno"
+              />
+            </mat-card-content>
+          </mat-card>
+        </div>
 
-        <mat-card-content class="g-mt-16">
-          @if (datos.tarjetas.length) {
-            <div class="l-rejilla l-rejilla--auto">
-              @for (tarjeta of datos.tarjetas; track tarjeta.id) {
-                <mlt-tarjeta-fisica [tarjeta]="tarjeta" />
-              }
-            </div>
-          } @else {
-            <p class="g-texto-suave">Esta cuenta no tiene tarjetas.</p>
-          }
-        </mat-card-content>
-      </mat-card>
+        <mlt-tarjeta titulo="Tarjetas" icono="credit_card">
+          <p class="g-texto-suave">Tarjetas asociadas a esta cuenta</p>
 
-      <mat-card appearance="outlined">
-        <mat-card-header>
-          <mat-card-title>Movimientos</mat-card-title>
-          <mat-card-subtitle>Últimos movimientos de la cuenta</mat-card-subtitle>
-        </mat-card-header>
+          <div class="g-mt-16">
+            @if (datos.tarjetas.length) {
+              <div class="l-rejilla l-rejilla--auto">
+                @for (tarjeta of datos.tarjetas; track tarjeta.id) {
+                  <mlt-tarjeta-fisica [tarjeta]="tarjeta" />
+                }
+              </div>
+            } @else {
+              <p class="g-texto-suave">Esta cuenta no tiene tarjetas.</p>
+            }
+          </div>
+        </mlt-tarjeta>
 
-        <mat-card-content class="g-mt-16">
-          @if (movimientos().length) {
-            <mlt-tabla
-              [columnas]="columnasMovimientos"
-              [filas]="filasMovimientos()"
-              [seleccionable]="true"
-              (filaSeleccionada)="abrirMovimiento($event)"
-            />
+        <mlt-tarjeta titulo="Movimientos" icono="receipt_long">
+          <p class="g-texto-suave">Últimos movimientos de la cuenta</p>
 
-            <p class="g-texto-pequeno g-texto-suave">
-              Pulsa un movimiento para ver su detalle.
-            </p>
+          <div class="g-mt-16">
+            @if (movimientos().length) {
+              <mlt-tabla
+                [datos]="datosMovimientos()"
+                [pulsable]="true"
+                (filaPulsada)="abrirMovimiento($event)"
+              >
+                <mlt-columna campo="fecha" titulo="Fecha" secundaria />
+                <mlt-columna campo="concepto" titulo="Concepto" destacada />
+                <mlt-columna
+                  campo="importe"
+                  titulo="Importe"
+                  tipo="importe"
+                  numerico
+                />
+              </mlt-tabla>
 
-            <div class="l-flex l-flex--separado l-flex--envolver">
-              @if (hayMasMovimientos()) {
-                <button boton type="button" funcion="alternativa" (click)="alternarMovimientos()">
-                  <mat-icon>{{ mostrarTodos() ? 'expand_less' : 'expand_more' }}</mat-icon>
-                  {{ mostrarTodos() ? 'Ver menos' : 'Ver más' }}
-                </button>
-              }
+              <p class="g-texto-pequeno g-texto-suave">
+                Pulsa un movimiento para ver su detalle.
+              </p>
 
-              @if (limiteAlcanzado()) {
-                <span class="g-texto-pequeno g-texto-suave">
-                  Mostrando los últimos 30 movimientos
-                </span>
-              }
-            </div>
-          } @else {
-            <p class="g-texto-suave">Esta cuenta no tiene movimientos.</p>
-          }
-        </mat-card-content>
-      </mat-card>
+              <div class="l-flex l-flex--separado l-flex--envolver">
+                @if (hayMasMovimientos()) {
+                  <button
+                    boton
+                    type="button"
+                    funcion="alternativa"
+                    (click)="alternarMovimientos()"
+                  >
+                    <mat-icon aria-hidden="true">{{
+                      mostrarTodos() ? 'expand_less' : 'expand_more'
+                    }}</mat-icon>
+                    {{ mostrarTodos() ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                }
 
-      <div class="l-flex l-flex--fin">
-        <button boton type="button" funcion="alternativa" (click)="detalle.reload()">
-          <mat-icon>refresh</mat-icon>
-          Actualizar
-        </button>
-      </div>
-    } @else if (!detalle.isLoading() && !mensajes().length) {
-      <mlt-mensajes [mensajes]="['El identificador de la cuenta no es válido.']" />
-    }
-  </mlt-cargando>
+                @if (limiteAlcanzado()) {
+                  <span class="g-texto-pequeno g-texto-suave">
+                    Mostrando los últimos 30 movimientos
+                  </span>
+                }
+              </div>
+            } @else {
+              <p class="g-texto-suave">Esta cuenta no tiene movimientos.</p>
+            }
+          </div>
+        </mlt-tarjeta>
+
+        <div class="l-flex l-flex--fin">
+          <button
+            boton
+            type="button"
+            funcion="alternativa"
+            (click)="detalle.reload()"
+          >
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+            Actualizar
+          </button>
+        </div>
+      </ng-template>
+    </mlt-recurso>
+  }
 </mlt-pagina>

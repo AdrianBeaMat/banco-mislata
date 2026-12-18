@@ -15,8 +15,9 @@
   color: var(--mlt-sys-color-principal);
 
   mat-icon {
-    width: var(--mlt-sys-font-size-24);
-    height: var(--mlt-sys-font-size-24);
+    width: var(--mlt-sys-size-24);
+    height: var(--mlt-sys-size-24);
     font-size: var(--mlt-sys-font-size-24);
+    line-height: var(--mlt-sys-line-height-1);
   }
 }

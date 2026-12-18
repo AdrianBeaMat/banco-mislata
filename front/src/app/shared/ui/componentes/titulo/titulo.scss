@@ -21,6 +21,10 @@
   white-space: nowrap;
 }
 
+.c-titulo--xl .c-titulo__titulo {
+  font-size: var(--mlt-sys-font-size-40);
+}
+
 .c-titulo__descripcion {
   color: var(--mlt-sys-color-texto-suave);
   font-size: var(--mlt-sys-font-size-14);
@@ -34,5 +38,9 @@
   .c-titulo__titulo {
     font-size: var(--mlt-sys-font-size-24);
     white-space: normal;
+  }
+
+  .c-titulo--xl .c-titulo__titulo {
+    font-size: var(--mlt-sys-font-size-32);
   }
 }

@@ -30,24 +30,29 @@ decidir qué se agrupa en un servicio y dónde van los modelos que devuelven var
 de controller importa de otra. Un cambio de nombre en un controller del back obliga a renombrar la
 carpeta. El detalle está en [Api](api.md); la forma del error se documenta en `../comun/api.md`.
 
-## ADR-02 — Un fichero de rutas por funcionalidad
+## ADR-02 — Rutas eager y un fichero de rutas por funcionalidad
 
-**Contexto.** Las rutas pueden estar todas en `app.routes.ts` o repartidas por las funcionalidades.
+**Contexto.** Las rutas pueden cargarse de forma diferida (`loadComponent`/`loadChildren`) o de
+forma normal, con los componentes importados arriba y asignados con `component`. Y pueden estar
+todas en `app.routes.ts` o repartidas por las funcionalidades.
 
-**Decisión.** Cada funcionalidad tiene su `<funcionalidad>.routes.ts` junto a sus `paginas/`, y
-`app.routes.ts` la carga con `loadChildren`. `app.routes.ts` solo conoce funcionalidades, el login
-y el marco.
+**Decisión.** Carga eager: cada fichero de rutas importa sus componentes arriba y los asigna con
+`component`. Cada funcionalidad conserva su `<funcionalidad>.routes.ts` junto a sus `paginas/`, y
+`app.routes.ts` lo incluye con `children`. `app.routes.ts` solo conoce funcionalidades y el marco.
 
 **Alternativas descartadas.**
 
+- *Lazy loading (`loadComponent`/`loadChildren`).* Reparte el arranque en descargas que solo se
+  piden al visitar cada página; a cambio mete promesas de import en cada ruta y esconde el árbol
+  de rutas. El front es pequeño y el ahorro no compensaba.
 - *Todas las rutas en `app.routes.ts`.* El fichero crece con cada página y cada funcionalidad toca
   el mismo fichero.
 - *Un fichero de rutas por página.* Demasiados ficheros y ninguna vista de conjunto de la
   funcionalidad.
 
-**Consecuencias.** Para añadir una página solo se toca su funcionalidad. Las páginas se cargan con
-`loadComponent` y la funcionalidad entera con `loadChildren`, así que el arranque no descarga
-páginas que no se visitan. El detalle está en [Features](features.md) y [Arquitectura](arquitectura.md).
+**Consecuencias.** Para añadir una página solo se toca su funcionalidad. Todo el código de las
+páginas viaja en el bundle inicial. El detalle está en [Features](features.md) y
+[Arquitectura](arquitectura.md).
 
 ## ADR-03 — Material pone los componentes; `mlt-*` solo cuando aporta
 
@@ -128,3 +133,19 @@ clases que el usuario escriba en el host. No hace falta `output()` para el click
 `(click)` nativo. Hay
 que importar `Boton` en el `imports` de quien lo usa; si se olvida, no hay error y el botón se pinta
 sin estilos. El detalle está en [Shared](shared.md).
+
+## ADR-07 — El front se queda en Angular 21.2
+
+**Contexto.** El front venía de Angular 22 y se tomó un proyecto de ejemplo en Angular 21 como
+referencia de idioms de código.
+
+**Decisión.** Mantener Angular 21.2 en `front/package.json` y alinear la documentación con esa
+versión.
+
+**Alternativas descartadas.**
+
+- *Volver a Angular 22.* Mezcla la corrección de estructura con una migración de versión que no es
+  el objetivo del cambio.
+
+**Consecuencias.** La wiki y el package deben hablar de Angular 21.2. El ejemplo de Angular 21 se
+usa para idioms, no para copiar su estructura de carpetas.

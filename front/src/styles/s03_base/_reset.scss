@@ -49,3 +49,10 @@ img {
   display: block;
   max-width: 100%;
 }
+
+mat-icon {
+  width: var(--mlt-sys-size-24);
+  height: var(--mlt-sys-size-24);
+  font-size: var(--mlt-sys-font-size-24);
+  line-height: var(--mlt-sys-line-height-1);
+}

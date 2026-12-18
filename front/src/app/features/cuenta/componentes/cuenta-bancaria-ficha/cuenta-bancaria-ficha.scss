@@ -21,7 +21,7 @@
 }
 
 .c-cuenta-ficha-host:hover .c-cuenta-ficha {
-  transform: translateY(-4px);
+  transform: translateY(calc(var(--mlt-sys-spacing-4) * -1));
   border-color: var(--mlt-sys-color-principal);
   box-shadow: var(--mlt-sys-shadow-md);
 }
@@ -60,11 +60,11 @@
 
 .c-cuenta-ficha__estado {
   flex: none;
-  padding: 2px var(--mlt-sys-spacing-8);
-  border: var(--mlt-sys-border-width-1) solid var(--mlt-sys-palette-verde-500);
+  padding: var(--mlt-sys-spacing-2) var(--mlt-sys-spacing-8);
+  border: var(--mlt-sys-border-width-1) solid var(--mlt-sys-color-exito);
   border-radius: var(--mlt-sys-radius-32);
   background: var(--mlt-sys-color-contenedor-exito);
-  color: var(--mlt-sys-palette-verde-800);
+  color: var(--mlt-sys-color-sobre-contenedor-exito);
   font-size: var(--mlt-sys-font-size-10);
   font-weight: var(--mlt-sys-font-weight-600);
   letter-spacing: var(--mlt-sys-letter-spacing-0-5);
@@ -73,12 +73,12 @@
 }
 
 .c-cuenta-ficha__estado--cerrada {
-  border-color: var(--mlt-sys-palette-peligroso-500);
+  border-color: var(--mlt-sys-color-peligro);
   background: var(--mlt-sys-color-contenedor-peligro);
-  color: var(--mlt-sys-palette-peligroso-800);
+  color: var(--mlt-sys-color-sobre-contenedor-peligro);
 }
 
-.c-cuenta-ficha__saldo {
+.c-cuenta-ficha__disponible {
   display: flex;
   flex-direction: column;
   gap: var(--mlt-sys-spacing-4);
@@ -127,6 +127,7 @@
   width: var(--mlt-sys-font-size-18);
   height: var(--mlt-sys-font-size-18);
   font-size: var(--mlt-sys-font-size-18);
+  line-height: var(--mlt-sys-line-height-1);
 }
 
 @media (prefers-reduced-motion: reduce) {

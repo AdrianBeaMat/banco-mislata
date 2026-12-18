@@ -1,16 +1,6 @@
 # Banco Mislata — front
 
-SPA en Angular 22 con Angular Material. Consume la API del back que está en `../back`.
-
-## Modo demo (mocks)
-
-Mientras el back no tenga los endpoints de listado de cuentas ni de movimientos, el front se
-sirve los datos con un interceptor de mock en `src/app/api/mock/`. Con los mocks activos **no
-hace falta arrancar el back**. Para volver al back real, en
-`src/app/api/mock/cuenta-mock.interceptor.ts` se pone `USAR_MOCKS = false`.
-
-Los datos demo son dos cuentas del cliente `1` (Cuenta principal y Cuenta de ahorro), tres
-tarjetas y 30/12 movimientos.
+SPA en Angular 21.2 con Angular Material. Consume la API del back que está en `../back`.
 
 ## Arrancar el front
 
@@ -24,21 +14,23 @@ npm start
 - Error (la cuenta no existe): `http://localhost:4200/cuentas/999`
 
 El servidor de desarrollo usa `proxy.conf.json`: las llamadas a `/api/...` se reenvían a
-`http://localhost:8080/...`, así que no hace falta tocar el CORS del back.
+`http://localhost:8080/...`, así que no hace falta tocar el CORS del back. Antes de arrancar el
+front tienen que estar levantados el back y su MariaDB (sección siguiente): sin ellos las
+llamadas a `/api` fallan.
 
-## Arrancar el back (opcional con mocks activos)
+## Arrancar el back
 
-El back todavía guarda los datos en memoria y no usa base de datos. El perfil
-`local` desactiva las auto-configuraciones de JPA y Flyway para que arranque
-sin MariaDB:
+El back guarda los datos en MariaDB (Docker), que hay que levantar antes de arrancarlo. Flyway
+crea y siembra el esquema al arrancar:
 
 ```bash
 cd ../back
-mvn -DskipTests package
-java -jar target/banco-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
+docker compose up -d
+mvn spring-boot:run
 ```
 
-Queda en `http://localhost:8080`. El endpoint que ya existe es `GET /cuentas/1`.
+MariaDB queda en `localhost:3307` y el back en `http://localhost:8080`. Los endpoints que consume
+el front son `GET /cuentas?clienteId=1` (listado) y `GET /cuentas/{id}` (detalle).
 
 ## Comandos
 
@@ -58,5 +50,5 @@ La estructura, las convenciones y las decisiones están en
   con «Ver más» y diálogo de detalle.
 - `features/cuenta/componentes/`: `mlt-cuenta-bancaria-ficha` y `mlt-tarjeta-fisica`.
 - `features/cuenta/dialogos/dialogo-movimiento/`: diálogo con el detalle de un movimiento.
-- `api/cuenta/` y `api/mock/`: servicio del controller, modelos e interceptor de demostración.
+- `api/cuenta/`: servicio del controller y modelos de las cuentas.
 - `shared/ui/`: página, título, mensajes, carga, campo, tabla y botón.

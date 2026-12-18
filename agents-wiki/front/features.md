@@ -66,8 +66,8 @@ paginas/<nombre>/
 └── <nombre>.spec.ts
 ```
 
-La plantilla empieza por `mlt-pagina` y, debajo, `mlt-titulo`. El resto son componentes de
-`shared/ui` y Material.
+La plantilla envuelve todo en `<mlt-pagina>`, que es solo un contenedor; dentro va `<mlt-titulo>`
+con su icono, descripción y tamaño, y debajo el resto de componentes de `shared/ui` y Material.
 
 ### Patrón de listado
 
@@ -77,16 +77,20 @@ entrega los datos a su hijo.
 | Parte | Qué hace |
 | --- | --- |
 | Servicio de `api/` | Se inyecta en la página. |
-| Recurso | Se guarda en un campo: `api.getTransferencias()`. |
-| `mlt-recurso` | Recibe el recurso y decide si pinta carga, error o contenido. |
-| `mlt-tabla` | Pinta los datos; una `<mlt-columna>` por columna. |
+| Recurso | Se guarda en un campo: `api.getCuentas(clienteId)` o `api.getTransferencias()`. |
+| `mlt-recurso` | Recibe `[recurso]` y `[error]` y decide si pinta carga, error o contenido. |
+| `mlt-tabla` | Pinta los datos con `[datos]`, `[pulsable]` y `(filaPulsada)`; una `<mlt-columna>` por columna. |
 | `abrir(fila)` | Navega a la página de detalle o de formulario con su `id`. |
 
 - El recurso se guarda en un campo, no se crea en la plantilla: cada lectura de la plantilla
   volvería a lanzar la petición.
-- Con los datos, la tabla pinta una `<mlt-columna>` por columna; el HTML de la página no repite el
-  `matColumnDef` de Material.
-- Pulsar una fila navega a la página de detalle o de formulario con su `id`.
+- `mlt-recurso` entrega los datos al `<ng-template let-datos>` proyectado; los mensajes de error se
+  pasan ya convertidos con `mensajesError()` porque `shared/ui` no importa de `api/`.
+- Con los datos, la tabla pinta una `<mlt-columna>` por columna; cada una declara `campo`,
+  `titulo`, `tipo` (`texto`, `moneda` o `importe`) y los flags `destacada`, `secundaria` y
+  `numerico`. El HTML de la página no repite el `matColumnDef` de Material.
+- Pulsar una fila navega a la página de detalle o de formulario con su `id` o abre el diálogo
+  correspondiente.
 
 ### Patrón de formulario
 
@@ -105,13 +109,14 @@ entrega los datos a su hijo.
 
 ### Parámetros de ruta
 
-El `id` llega por la URL (`/cuentas/:id`). Se lee con `ActivatedRoute`, se convierte en señal con
-`toSignal` y se pasa a la api, que recarga el recurso cuando cambia.
+El `id` llega por la URL (`/cuentas/:id`) y se enlaza a una entrada de la página gracias a
+`withComponentInputBinding()` del router. La entrada se convierte a número con `numberAttribute` y
+se pasa como señal a la api, que recarga el recurso cuando cambia.
 
 | Parte | Qué hace |
 | --- | --- |
-| `ActivatedRoute` | Da el mapa de parámetros de la ruta actual. |
-| `toSignal` | Convierte los cambios del parámetro en una señal `id`. |
+| `input.required<number, string>({ transform: numberAttribute })` | Recibe el parámetro `id` de la URL y lo convierte a número. |
+| Señal calculada de la página | Valida el `id` y lo deja en `undefined` si no es un número positivo. |
 | Servicio de `api/` | Recibe la señal `id` y recarga el recurso cuando cambia. |
 
 ### Reglas de una página
@@ -127,8 +132,9 @@ El `id` llega por la URL (`/cuentas/:id`). Se lee con `ActivatedRoute`, se convi
 ## Rutas
 
 Las rutas de las páginas de una funcionalidad van en su `paginas/<funcionalidad>.routes.ts`,
-relativas a la ruta de la funcionalidad. Cada página se carga con `loadComponent` cuando se entra
-en ella:
+relativas a la ruta de la funcionalidad. La carga es **eager** según ADR-02 de [ADR.md](ADR.md):
+el fichero importa arriba la clase de cada página y la asigna con `component`, sin `loadChildren`
+ni `loadComponent`.
 
 ```text
 <funcionalidad>.routes.ts
@@ -138,8 +144,10 @@ en ella:
 
 - `''` es el listado y `:id`, el detalle. El orden importa: `''` va antes que `:id`.
 - La clase se exporta con el nombre en PascalCase del fichero: `CuentaListado`.
-- `app.routes.ts`, en la raíz de `app/`, no conoce las páginas: carga la funcionalidad entera con
-  `loadChildren`. El código y los guards están en [Arquitectura](arquitectura.md).
+- `app.routes.ts`, en la raíz de `app/`, importa arriba las rutas de cada funcionalidad y las
+  incluye con `children`. El código y los guards están en [Arquitectura](arquitectura.md).
+- En `cuenta.routes.ts`, `cuenta-listado` aún no existe: `''` redirige a `'1'` como demo y `:id`
+  abre `CuentaDetalle`. Crear `cuenta-listado` queda pendiente.
 
 ## componentes
 
@@ -152,7 +160,7 @@ El componente `mlt-cuenta-bancaria-ficha` es el ejemplo de referencia:
 
 | Parte | Qué hace |
 | --- | --- |
-| Entrada `cuenta` | Obligatoria; recibe el modelo `CuentaBancaria`. |
+| Entrada `cuenta` | Obligatoria; recibe el modelo `CuentaResumen`. |
 | Plantilla | Muestra el IBAN, el saldo y el disponible; si la cuenta está cerrada, lo avisa. |
 | `.scss` | Solo lo propio de la ficha; el aspecto general sale de los layouts y tokens de [Styles](styles.md). |
 
@@ -181,6 +189,9 @@ El diálogo `dialogo-cerrar-cuenta` es el ejemplo de referencia:
   deshacer.
 - Los botones siguen la convención de los diálogos: Cancelar con `false` y Cerrar cuenta con
   `true`.
+- En el código actual, el diálogo implementado es `dialogo-movimiento`: su servicio es
+  `dialogo-movimiento-service.ts` (`DialogoMovimientoService`), abre con `abrir(movimiento, tarjeta)`,
+  pasa los datos con `MAT_DIALOG_DATA` y devuelve el `MatDialogRef`.
 
 ### Cómo se abre
 
@@ -201,6 +212,7 @@ La página inyecta el servicio del diálogo, no `MatDialog`, y espera el resulta
 
 ## Pendiente
 
+- Crear `cuenta-listado` y sustituir la redirección demo de `/cuentas` (`''` → `'1'`).
 - La lista de funcionalidades reales y sus rutas, que se fijará con el código.
 - Si `clientarea` y `backoffice` son dos aplicaciones o dos zonas de la misma SPA. Si son dos, cada
   una tiene su `app.routes.ts` y su `main-layout`; si es una, el menú y los guards deciden qué se

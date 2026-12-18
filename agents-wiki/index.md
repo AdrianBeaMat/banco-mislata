@@ -15,7 +15,7 @@ especificaciones, diseños ni tareas. Las reglas de la propia wiki están en [wi
 - [Application](back/application.md): Estructura de carpetas de la capa application de un módulo del back.
 - [Controller](back/controller.md): Estructura de carpetas de la capa controller de un módulo del back.
 - [Domain](back/domain.md): Estructura de carpetas de la capa domain de un módulo del back.
-- [Persistence](back/persistence.md): Estructura de carpetas de la capa persistence de un módulo del back.
+- [Persistence](back/persistence.md): Estructura de carpetas de la capa persistence de un módulo del back, el esquema que la sostiene y su estado actual.
 
 ## Front
 

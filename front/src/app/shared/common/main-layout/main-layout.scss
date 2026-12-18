@@ -9,7 +9,7 @@
 }
 
 .l-marco__menu {
-  width: 280px;
+  width: var(--mlt-sys-size-280);
   border-right: var(--mlt-sys-border-width-1) solid var(--mlt-sys-color-contorno-variante);
   background: var(--mlt-sys-color-superficie);
 }
@@ -56,11 +56,12 @@
   width: var(--mlt-sys-font-size-20);
   height: var(--mlt-sys-font-size-20);
   font-size: var(--mlt-sys-font-size-20);
+  line-height: var(--mlt-sys-line-height-1);
 }
 
 .l-marco__contenido {
   min-width: 0;
-  min-height: calc(100dvh - 64px);
+  min-height: calc(100dvh - var(--mlt-sys-size-64));
 }
 
 .l-marco__activo {

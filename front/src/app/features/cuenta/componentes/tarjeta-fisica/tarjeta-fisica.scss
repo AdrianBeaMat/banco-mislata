@@ -9,7 +9,7 @@
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  max-width: 380px;
+  max-width: var(--mlt-sys-size-380);
   aspect-ratio: 1.586;
   margin-inline: auto;
   padding: var(--mlt-sys-spacing-20);
@@ -17,11 +17,11 @@
   overflow: hidden;
   color: var(--mlt-sys-color-sobre-principal);
   background:
-    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.16), transparent 32%),
+    radial-gradient(circle at 85% 10%, var(--mlt-sys-color-claro-16), transparent 32%),
     linear-gradient(
       135deg,
-      var(--mlt-sys-palette-principal-600),
-      var(--mlt-sys-palette-morados-700)
+      var(--mlt-sys-color-principal),
+      var(--mlt-sys-color-acento)
     );
   box-shadow: var(--mlt-sys-shadow-lg);
   transition:
@@ -30,8 +30,8 @@
 }
 
 .c-tarjeta-fisica-host:hover .c-tarjeta-fisica {
-  transform: translateY(-4px);
-  box-shadow: var(--mlt-sys-shadow-lg), 0 16px 32px rgba(1, 17, 25, 0.24);
+  transform: translateY(calc(var(--mlt-sys-spacing-4) * -1));
+  box-shadow: var(--mlt-sys-shadow-xl);
 }
 
 .c-tarjeta-fisica--no-activa {
@@ -42,49 +42,53 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 42%);
+  background: linear-gradient(115deg, var(--mlt-sys-color-claro-22), transparent 42%);
 }
 
-.c-tarjeta-fisica__cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mlt-sys-spacing-12);
-}
-
-.c-tarjeta-fisica__banco {
-  font-size: var(--mlt-sys-font-size-14);
-  font-weight: var(--mlt-sys-font-weight-600);
-  letter-spacing: var(--mlt-sys-letter-spacing-1);
-  text-transform: uppercase;
-}
-
-.c-tarjeta-fisica__estado {
-  padding: 2px var(--mlt-sys-spacing-8);
-  border: var(--mlt-sys-border-width-1) solid rgba(255, 255, 255, 0.45);
-  border-radius: var(--mlt-sys-radius-32);
-  background: rgba(255, 255, 255, 0.16);
-  font-size: var(--mlt-sys-font-size-10);
-  font-weight: var(--mlt-sys-font-weight-600);
-  letter-spacing: var(--mlt-sys-letter-spacing-0-5);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.c-tarjeta-fisica__estado--bloqueada {
-  border-color: var(--mlt-sys-palette-alternativo-400);
-  background: rgba(245, 159, 10, 0.35);
-}
-
-.c-tarjeta-fisica__estado--cancelada {
-  border-color: var(--mlt-sys-palette-peligroso-400);
-  background: rgba(228, 83, 88, 0.4);
-}
-
+.c-tarjeta-fisica__cabecera,
 .c-tarjeta-fisica__medio {
   display: flex;
   align-items: center;
   gap: var(--mlt-sys-spacing-12);
+}
+
+.c-tarjeta-fisica__cabecera {
+  justify-content: space-between;
+}
+
+.c-tarjeta-fisica__banco,
+.c-tarjeta-fisica__estado {
+  font-weight: var(--mlt-sys-font-weight-600);
+  text-transform: uppercase;
+}
+
+.c-tarjeta-fisica__banco {
+  font-size: var(--mlt-sys-font-size-14);
+  letter-spacing: var(--mlt-sys-letter-spacing-1);
+}
+
+.c-tarjeta-fisica__estado,
+.c-tarjeta-fisica__etiqueta {
+  font-size: var(--mlt-sys-font-size-10);
+  letter-spacing: var(--mlt-sys-letter-spacing-0-5);
+}
+
+.c-tarjeta-fisica__estado {
+  padding: var(--mlt-sys-spacing-2) var(--mlt-sys-spacing-8);
+  border: var(--mlt-sys-border-width-1) solid var(--mlt-sys-color-claro-45);
+  border-radius: var(--mlt-sys-radius-32);
+  background: var(--mlt-sys-color-claro-16);
+  white-space: nowrap;
+}
+
+.c-tarjeta-fisica__estado--bloqueada {
+  border-color: var(--mlt-sys-color-aviso);
+  background: var(--mlt-sys-color-alternativo-35);
+}
+
+.c-tarjeta-fisica__estado--cancelada {
+  border-color: var(--mlt-sys-color-peligro);
+  background: var(--mlt-sys-color-peligroso-40);
 }
 
 .c-tarjeta-fisica__chip {
@@ -95,35 +99,38 @@
     linear-gradient(
       180deg,
       transparent 45%,
-      rgba(0, 0, 0, 0.18) 45%,
-      rgba(0, 0, 0, 0.18) 55%,
+      var(--mlt-sys-color-tinta-18) 45%,
+      var(--mlt-sys-color-tinta-18) 55%,
       transparent 55%
     ),
     linear-gradient(
       90deg,
       transparent 46%,
-      rgba(0, 0, 0, 0.18) 46%,
-      rgba(0, 0, 0, 0.18) 54%,
+      var(--mlt-sys-color-tinta-18) 46%,
+      var(--mlt-sys-color-tinta-18) 54%,
       transparent 54%
     ),
-    linear-gradient(135deg, #f7bd40, #f59f0a);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    linear-gradient(135deg, var(--mlt-sys-color-aviso-claro), var(--mlt-sys-color-aviso));
+  box-shadow: inset 0 0 0 var(--mlt-sys-border-width-1) var(--mlt-sys-color-tinta-12);
 }
 
 .c-tarjeta-fisica__contactless {
-  color: rgba(255, 255, 255, 0.85);
-  transform: rotate(90deg);
+  color: var(--mlt-sys-color-claro-85);
+}
+
+.c-tarjeta-fisica__numero,
+.c-tarjeta-fisica__valor {
+  overflow: hidden;
+  font-weight: var(--mlt-sys-font-weight-600);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .c-tarjeta-fisica__numero {
   margin: 0;
-  overflow: hidden;
   font-size: var(--mlt-sys-font-size-18);
-  font-weight: var(--mlt-sys-font-weight-600);
   letter-spacing: var(--mlt-sys-letter-spacing-2);
   line-height: var(--mlt-sys-line-height-1-25);
-  white-space: nowrap;
-  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
@@ -141,18 +148,12 @@
 }
 
 .c-tarjeta-fisica__etiqueta {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: var(--mlt-sys-font-size-10);
-  letter-spacing: var(--mlt-sys-letter-spacing-0-5);
+  color: var(--mlt-sys-color-claro-70);
   text-transform: uppercase;
 }
 
 .c-tarjeta-fisica__valor {
-  overflow: hidden;
   font-size: var(--mlt-sys-font-size-14);
-  font-weight: var(--mlt-sys-font-weight-600);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .c-tarjeta-fisica__marca {

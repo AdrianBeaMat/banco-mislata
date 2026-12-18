@@ -1,0 +1,14 @@
+@use '@angular/material' as mat;
+
+// =============================================================
+// Diálogos de Material
+// Personaliza el contenedor de MatDialog con los tokens del proyecto.
+// =============================================================
+
+@mixin aplicar-dialog() {
+  @include mat.dialog-overrides((
+    container-shape: var(--mlt-sys-radius-24),
+    container-color: var(--mlt-sys-color-superficie),
+    container-elevation-shadow: var(--mlt-sys-shadow-lg),
+  ));
+}

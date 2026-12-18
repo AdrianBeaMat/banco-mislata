@@ -10,7 +10,11 @@
 
 .c-mensajes__icono {
   flex: none;
+  width: var(--mlt-sys-size-24);
+  height: var(--mlt-sys-size-24);
   color: var(--mlt-sys-color-peligro);
+  font-size: var(--mlt-sys-font-size-24);
+  line-height: var(--mlt-sys-line-height-1);
 }
 
 .c-mensajes__lista {

@@ -146,3 +146,24 @@ configuración. El filtro de las rutas `/api/visa/**` compara el cliente de la c
 **Consecuencias.** La siembra y la comprobación leen la misma propiedad (la migración toma el CIF
 de la configuración), así que se cambia en un solo sitio. Una clave que no sea la de VISA recibe
 `401` aunque sea de una empresa normal.
+
+## ADR-08 — La relación cuenta-cliente es 1 a N con FK en cuenta
+
+**Contexto.** El front lista las cuentas de un cliente (`GET /cuentas?clienteId=:id`), pero la
+tabla `cuenta` no sabía de quién era cada cuenta: no había tabla `cliente` ni `cliente_id`.
+
+**Decisión.** Tabla `cliente` mínima (`id`, `nombre`, `tipo`) y `cliente_id` en `cuenta` con
+clave ajena e índice. En JPA solo el id (`clienteId`), sin relación navegable, como el resto
+de claves que cruzan módulos (ADR-05).
+
+**Alternativas descartadas.**
+
+- *Columna suelta sin tabla `cliente`.* Referencia sin integridad: la base no garantiza que el
+  cliente exista.
+- *Módulo cliente completo ahora.* El dominio lo pide a futuro (login, particular/empresa),
+  pero hoy solo hace falta la FK; el módulo llegará con la sesión.
+- *N a M con tabla de titulares.* El dominio dice que una cuenta pertenece a un cliente; si
+  algún día hay cuentas conjuntas, se migrará a titulares.
+
+**Consecuencias.** El listado es una consulta por `cliente_id`. No puede haber cuentas
+huérfanas. El módulo `cliente` completo se construirá sobre esta tabla.

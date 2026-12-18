@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { CuentaResumen } from '../../../../api/cuenta/cuenta-detalle.model';
+import { CuentaResumen } from '../../../../api/cuenta/cuenta.model';
 
 // =============================================================
 // mlt-cuenta-bancaria-ficha

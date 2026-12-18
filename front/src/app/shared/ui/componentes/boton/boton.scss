@@ -27,7 +27,7 @@
 }
 
 .c-boton--funcion-normal:hover {
-  background: var(--mlt-sys-palette-principal-600);
+  background: var(--mlt-sys-color-principal-hover);
 }
 
 .c-boton--funcion-alternativa {
@@ -46,7 +46,14 @@
 }
 
 .c-boton--funcion-peligrosa:hover {
-  background: var(--mlt-sys-palette-peligroso-600);
+  background: var(--mlt-sys-color-peligro-hover);
+}
+
+.c-boton mat-icon {
+  width: var(--mlt-sys-font-size-18);
+  height: var(--mlt-sys-font-size-18);
+  font-size: var(--mlt-sys-font-size-18);
+  line-height: var(--mlt-sys-line-height-1);
 }
 
 .c-boton:focus-visible {

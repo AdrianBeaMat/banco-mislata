@@ -1,30 +1,35 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { Movimiento, TarjetaCuenta } from '../../../../api/cuenta/cuenta-detalle.model';
+import { Movimiento, TarjetaCuenta } from '../../../../api/cuenta/cuenta.model';
+import { Boton } from '../../../../shared/ui/componentes/boton/boton';
 import { CampoLectura } from '../../../../shared/ui/componentes/campo-lectura/campo-lectura';
+import {
+  ConfiguracionDialogo,
+  Dialogo,
+} from '../../../../shared/ui/componentes/dialogo/dialogo';
 
 export interface DatosDialogoMovimiento {
   movimiento: Movimiento;
   tarjeta?: TarjetaCuenta;
 }
 
+export const CONFIGURACION_DIALOGO_MOVIMIENTO: ConfiguracionDialogo = {
+  titulo: 'Detalle del movimiento',
+  width: '520px',
+  maxWidth: '90vw',
+};
+
 @Component({
-  selector: 'mlt-dialogo-movimiento',
-  imports: [
-    CampoLectura,
-    CurrencyPipe,
-    DatePipe,
-    MatButtonModule,
-    MatDialogModule,
-  ],
+  imports: [Boton, CampoLectura, CurrencyPipe, DatePipe, Dialogo, MatDialogModule],
   templateUrl: './dialogo-movimiento.html',
   styleUrl: './dialogo-movimiento.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DialogoMovimiento {
-  readonly datos = inject<DatosDialogoMovimiento>(MAT_DIALOG_DATA);
+  private readonly datos = inject<DatosDialogoMovimiento>(MAT_DIALOG_DATA);
+
+  readonly configuracion = CONFIGURACION_DIALOGO_MOVIMIENTO;
   readonly movimiento = this.datos.movimiento;
   readonly tarjeta = this.datos.tarjeta;
 

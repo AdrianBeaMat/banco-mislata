@@ -7,9 +7,10 @@ description: Carpetas del front, qué va en cada una, cómo arranca y cómo se r
 SPA en Angular con Angular Material que consume la API del back. El código vive en `/front` y su
 documentación, en esta carpeta.
 
-`/front` ya tiene el scaffold de Angular 22, Angular Material y la primera página (el detalle de
-cuenta). Esta página describe la estructura acordada; si algo no encaja al programar, se cambia aquí
-y se deja la decisión en [ADR.md](ADR.md); no se improvisa una carpeta nueva.
+`/front` ya tiene el scaffold de Angular 21.2 (decisión en ADR-07 de [ADR.md](ADR.md)), Angular
+Material y la primera página (el detalle de cuenta). Esta página describe la estructura acordada; si
+algo no encaja al programar, se cambia aquí y se deja la decisión en [ADR.md](ADR.md); no se
+improvisa una carpeta nueva.
 
 ## Árbol
 
@@ -127,41 +128,62 @@ src/
 ### Arranque local
 
 - **Front**: `cd front && npm start`. La página de entrada es `http://localhost:4200/inicio`.
-- **Back** (opcional mientras haya mocks):
-  `java -jar back/target/banco-0.0.1-SNAPSHOT.jar --spring.profiles.active=local`.
-  El perfil `local` desactiva JPA y Flyway mientras los repositorios son en memoria.
-- `front/proxy.conf.json` reenvía `/api` a `http://localhost:8080`, así que el front no necesita
-  CORS en el back.
-- El listado de cuentas y los movimientos se sirven hoy con el interceptor de mock de
-  `api/mock/` (`USAR_MOCKS` en `app.config.ts`); se cuenta en [Api](api.md).
+- **Back** (necesario antes de arrancar el front): levantar la base con
+  `docker compose -f back/docker-compose.yml up -d` (MariaDB en el puerto host **3307**)
+  y arrancar el back (Maven, `spring-boot:run`); Flyway crea y siembra el esquema y los
+  repositorios leen de la base de datos.
+- `front/proxy.conf.json` reenvía `/api` a `http://localhost:8080` y le quita el prefijo `/api`,
+  así que el front no necesita CORS en el back.
+- El front consume siempre el back real: sin el back y su base levantados, las llamadas a `/api`
+  fallan. El contrato de los endpoints de hoy está en `../comun/api.md`.
 
 ## Implementado
 
-- Scaffold de Angular 22 con Angular Material y Vitest.
-- `api/cuenta/` con `CuentaApi`, los modelos `CuentaResumen`, `CuentaDetalle`, `Movimiento` y
-  `TarjetaCuenta`, y `api/mock/` con el interceptor de demostración.
+- Scaffold de Angular 21.2 con Angular Material y Vitest (ADR-07 de [ADR.md](ADR.md)).
+- `api/cuenta/` con `CuentaApi` (`getCuentas()` y `getCuenta(id)`) y `cuenta.model.ts` con los
+  modelos `CuentaResumen`, `CuentaDetalle`, `Movimiento` y `TarjetaCuenta`.
+- `shared/ui/componentes/` con `mlt-titulo` (icono de Material y tamaño `normal`/`xl`),
+  `mlt-mensajes`, `mlt-cargando` (`mat-progress-bar`), `mlt-campo-lectura`, `mlt-columna`,
+  `mlt-tabla` (`mat-card` + `mat-table`, columnas con `<mlt-columna>`, `pulsable` y
+  `filaPulsada`), `mlt-tarjeta` (`mat-card`, con título, icono y opción de plegar),
+  `mlt-recurso`, `mlt-dialogo` (marco de `MatDialog`) y el botón de atributo `button[boton]`.
+- `shared/ui/layout/` con `mlt-pagina`, contenedor del contenido de la página.
 - `features/inicio/paginas/inicio/`: resumen del cliente, sus cuentas y sus tarjetas físicas.
 - `features/cuenta/paginas/cuenta-detalle/`: dinero de la cuenta, tarjetas físicas, movimientos
   con «Ver más» (máximo 30) y diálogo de detalle.
-- `features/cuenta/componentes/`: `mlt-cuenta-bancaria-ficha` y `mlt-tarjeta-fisica`.
-- `features/cuenta/dialogos/dialogo-movimiento/`, con su `-service.ts`.
-- `shared/ui/` con `mlt-pagina`, `mlt-titulo`, `mlt-mensajes`, `mlt-cargando`,
-  `mlt-campo-lectura`, `mlt-tabla` (importes con signo y filas clicables) y el botón de atributo
-  `button[boton]`.
-- `shared/common/main-layout/` con la cabecera, el menú lateral (Inicio y Cuentas) y el
-  `router-outlet`.
+- `features/cuenta/paginas/cuenta.routes.ts`: `:id` abre `CuentaDetalle`; `''` redirige a `'1'`
+  como demo mientras `cuenta-listado` siga pendiente.
+- `features/cuenta/componentes/`: `mlt-cuenta-bancaria-ficha` (incluye el disponible) y
+  `mlt-tarjeta-fisica`.
+- `features/cuenta/dialogos/dialogo-movimiento/`, con su `dialogo-movimiento-service.ts`, que abre
+  `DialogoMovimiento` con `MatDialog`.
+- `shared/common/main-layout/`: `mat-sidenav-container`, `mat-sidenav` con `mat-nav-list`
+  (Inicio y Cuentas), `mat-toolbar` y `<router-outlet>`, con `BreakpointObserver` para el modo
+  móvil.
+- 20 ficheros `.spec.ts` con 55 tests: `api.spec.ts`, `cuenta-api.spec.ts`, `app.spec.ts`,
+  `inicio.spec.ts`, `cuenta-detalle.spec.ts`,
+  `cuenta-bancaria-ficha.spec.ts`, `tarjeta-fisica.spec.ts`, `dialogo-movimiento.spec.ts`,
+  `main-layout.spec.ts`, `titulo.spec.ts`, `pagina.spec.ts`, `cargando.spec.ts`,
+  `mensajes.spec.ts`, `campo-lectura.spec.ts`, `recurso.spec.ts`, `tarjeta.spec.ts`,
+  `tabla.spec.ts`, `columna.spec.ts`, `dialogo.spec.ts` y `boton.spec.ts`.
 
 ## Rutas
 
-`app.routes.ts`, en la raíz de `app/`, no conoce las páginas: tiene una ruta por funcionalidad que
-carga su fichero con `loadChildren`. Así `/cuentas` abre el listado y `/cuentas/7` el detalle.
+La carga es **eager** según ADR-02 de [ADR.md](ADR.md): `app.routes.ts`, en la raíz de `app/`,
+importa arriba los componentes y los ficheros de rutas de cada funcionalidad y los asigna con
+`component` y `children`, sin `loadChildren` ni `loadComponent`. `cuenta.routes.ts` importa
+`CuentaDetalle` y lo asigna a `:id`; así `/cuentas/7` abre el detalle. La ruta vacía de `/cuentas`
+(`''`) redirige a `'1'` como demo mientras no exista `cuenta-listado`.
 
 ```text
 /
 ├── login               loginGuard y Login, fuera del marco
 └── (marco)             authGuard y MainLayout
-    ├── ''              redirige a cuentas
+    ├── ''              redirige a inicio
+    ├── inicio          Inicio
     ├── cuentas         cuenta.routes.ts
+    │   ├── ''          redirige a '1' (demo; cuenta-listado pendiente)
+    │   └── :id         CuentaDetalle
     ├── transferencias  transferencia.routes.ts
     └── administracion  solo agrupa
         ├── clientes    cliente.routes.ts
@@ -171,7 +193,7 @@ carga su fichero con `loadChildren`. Así `/cuentas` abre el listado y `/cuentas
 - El **login** va fuera del marco: no lleva cabecera, menú ni pie.
 - Las funcionalidades son **hijas de `main-layout`**, que pinta el marco y deja la página en su
   `<router-outlet>`.
-- Una **ruta sin página** (`administracion`) solo agrupa sus `children`; no tiene `loadComponent`.
+- Una **ruta sin página** (`administracion`) solo agrupa sus `children`; no tiene `component`.
 - La ruta vacía redirige a la página de inicio; el comodín, también. Así una URL mal escrita no deja
   la pantalla en blanco.
 - Los guards se ponen en la ruta padre, no en cada página: `authGuard` en el marco y `loginGuard` en
@@ -181,9 +203,9 @@ carga su fichero con `loadChildren`. Así `/cuentas` abre el listado y `/cuentas
 
 ## Material en las plantillas
 
-En las plantillas de `features/` solo aparecen dos etiquetas de Material: `mat-icon` y
-`mat-progress-bar`. Todo lo demás llega envuelto en un `mlt-*`: tabla, tarjeta, campo, diálogo,
-página, título y mensajes.
+En las plantillas de `features/` se usan directamente `mat-icon` y `mat-card` cuando una caja no
+necesita título ni plegado. Todo lo demás llega envuelto en un `mlt-*`: tabla, tarjeta, campo,
+diálogo, página, título, recurso, progreso y mensajes.
 
 La excepción son los botones. El botón (`<button boton>`) no usa `matButton`: tiene su propio CSS
 con BEM y tokens, porque es la pieza con la que se construye el sistema de diseño. Se explica en
@@ -191,8 +213,8 @@ con BEM y tokens, porque es la pieza con la que se construye el sistema de dise�
 
 ## Pendiente
 
+- Crear `cuenta-listado` y sustituir la redirección demo de `/cuentas` (`''` → `'1'`).
 - Si el front es una sola SPA para `clientarea` y `backoffice` o dos aplicaciones. De momento la
   estructura vale para las dos, pero cambia el menú y los guards.
 - La lista de funcionalidades y de controllers reales, que se fijará con el código.
-- La carpeta `styles/`, que se cuenta en [Styles](styles.md) y en el tema de sistema de diseño.
 - La URL base del API y la forma del error, que dependen de `../comun/api.md`.

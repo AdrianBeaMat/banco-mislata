@@ -1,0 +1,16 @@
+// =============================================================
+// c-enlace
+// Enlaces limpios que envuelven fichas y tarjetas clicables.
+// =============================================================
+
+.c-enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mlt-sys-radius-16);
+}
+
+.c-enlace:focus-visible {
+  outline: var(--mlt-sys-border-width-2) solid var(--mlt-sys-color-principal);
+  outline-offset: var(--mlt-sys-border-width-2);
+}
